@@ -416,6 +416,7 @@ RAP-LP erbjuder stöd för att logga fel, exportera diagnostiseringsinformation 
 | `-a, --append`        | Append—utökar loggen i befintlig felloggningsfil (om `--logError` används).                         | boolean | `false`  | Nej          |
 | `-d, --logDiagnostic` | Sökväg till fil för diagnostiseringsinformation från RAP-LP i JSON-format.                          | string  | –        | Nej          |
 | `--dex`               | Sökväg till avstämningsfil i Excel-format.                                                          | string  | –        | Nej          |
+| `--junit`             | Sökväg till fil för regelutfall från RAP-LP i Junit xml-format.                                     | string  | –        | Nej          |
 
 </details>
 <br>
@@ -471,6 +472,39 @@ raplp -f openapi.yaml --dex <PATH>
 ```
 
 </details>
+
+<br>
+<details>
+<summary><strong>Validering som sparar regelutfall i SARIF-format</strong></summary>
+
+För att spara regelutfallet i SARIF-format (2.1.0) vilket är ett standardformat som kan läsas av andra verktyg, lägg till `--sarif <FILE>`.<br>
+Filen måste ha filändelsen `.sarif` eller `.json`. Filen sparas på angiven sökväg, relativt till katalogen där RAP-LP körs. En befintlig fil skrivs över. Kataloger i sökvägen skapas inte, utan måste finnas.
+
+```bash
+raplp -f openapi.yaml --sarif raplp.sarif
+```
+
+- Varje regelbrott blir ett resultat med regelns id, allvarlighetsgrad, krav, sökväg och position i specifikationen, samt en länk till designregeln.
+- Med `--strict` skrivs fel från OAS3-valideringen som resultat under regeln `OAS3-STRICT`, eftersom profilreglerna då inte hunnit köras.
+- Om specifikationen inte kan läsas eller parsas skrivs ingen fil.
+- Filen skrivs även när ett kriterium (`--failOnError`, `--failOnWarning`, `--minConformance`) inte uppfylls och körningen avslutas med exitkod `22`.
+
+</details>
+
+<br>
+<details>
+<summary><strong>Validering som genererar JUnit xml rapport med gräns för följsamhet</strong></summary>
+För att spara information om regelutfall från diagnostiseringen till en JUnit xml-fil, lägg till `--junit`. 
+
+<br>
+
+**Exempel med minsta tillåtna följsamhet på 90%**
+```bash
+raplp -f openapi.yaml --junit reports/raplp.xml
+```
+
+</details>
+
 
 ---
 

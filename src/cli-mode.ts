@@ -20,6 +20,8 @@ import { resolveLocale, translator } from './i18n.js';
 import { ExitCode } from './util/exitCodes.js';
 import { findUnmetCriteria, RuleOutcome } from './util/exitCriteria.js';
 import { CliOutput, CriterionFlag } from './util/cliOutput.js';
+import { RapLPCustomSpectralDiagnostic } from './util/RapLPCustomSpectralDiagnostic.js';
+import { junitReportProcessor } from './report/junitReportProcessor.js';
 
 declare var AggregateError: {
   prototype: AggregateError;
@@ -33,6 +35,7 @@ export type CliArgs = {
   append: boolean;
   logDiagnostic?: string;
   dex?: string;
+  junit?: string;
   strict?: boolean;
   allowExternalRefs?: boolean;
   lang?: string;
@@ -173,6 +176,14 @@ async function runAndReport(
   }
   if (argv.logError) {
     await writeLogFile(argv.logError, timestamp, result, argv.append);
+  }
+
+  if (argv.junit) {
+    const junitReport = new junitReportProcessor({
+      outputFilePath: argv.junit,
+    });
+    
+    await junitReport.generateReportDocument(diagnosticReports);
   }
 
   const outcome: RuleOutcome = {
