@@ -182,6 +182,7 @@ async function runAndReport(
     const junitReport = new junitReportProcessor({
       outputFilePath: argv.junit,
       inputFilePath: argv.file ?? '',
+      locale: context.locale,
     });
 
     await junitReport.generateReportDocument(diagnosticReports);

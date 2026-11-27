@@ -75,6 +75,13 @@
         "failOnWarning": "Alla SKALL- och BÖR-krav uppfyllda (--failOnWarning)"
       }
     },
+    "junit": {
+      "notApplicable": "Regeln är inte tillämplig",
+      "ruleNotOk": "Regeln är inte godkänd.",
+      "unknownRulestatus": "Okänd regelstatus för",
+      "compliance": "RAP-LP - Följsamhet:",
+      "notCalculable": "Ej beräkningsbar"
+    },
     "help": {
       "options": "Alternativ:",
       "showHelp": "Visa hjälp",

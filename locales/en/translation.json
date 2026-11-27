@@ -74,6 +74,13 @@
         "failOnWarning": "All MUST (SKALL) and SHOULD (BÖR) requirements met (--failOnWarning)"
       }
     },
+    "junit": {
+      "notApplicable": "Rule was not applicable",
+      "ruleNotOk": "Rulestatus not OK.",
+      "unkownRulestatus": "Unknown rule status for",
+      "compliance": "RAP-LP - compliance:",
+      "notCalculable": "Not calculable"
+    },
     "help": {
       "options": "Options:",
       "showHelp": "Show help",
