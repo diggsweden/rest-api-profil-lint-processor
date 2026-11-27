@@ -94,6 +94,7 @@
       "append": "Utöka loginformationen i en befintlig felloggfil när den anges.",
       "logDiagnostic": "Sökväg till diagnostiseringsinformation från RAP-LP. Om den anges skrivs diagnostiseringsinformationen till filen i JSON-format.",
       "dex": "Sökväg till avstämningsfil i Excel-format.",
+      "junit": "Skriv valideringsresultatet som en JUnit XML-rapport",
       "enableUrlValidation": "[api-mode] Möjliggör validering av filer via URL.",
       "urlValidationConfigFile": "[api-mode] Sökväg till konfigurationsfil för URL-validering. Faller tillbaka på ./urlValidationConfig.cjs",
       "strict": "Aktivera strict mode för validering av semantik och struktur.",

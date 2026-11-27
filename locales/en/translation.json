@@ -93,6 +93,7 @@
       "append": "Append error log information to an existing log file when specified.",
       "logDiagnostic": "Path to RAP-LP diagnostic information. If specified, diagnostic information is written to the file as JSON.",
       "dex": "Path to the conformance report in Excel format.",
+      "junit": "Write the validation result as a JUnit XML report",
       "enableUrlValidation": "[api-mode] Enable validation of files by URL.",
       "urlValidationConfigFile": "[api-mode] Path to the URL validation configuration file. Falls back to ./urlValidationConfig.cjs",
       "strict": "Enable strict validation of semantics and structure.",
