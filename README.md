@@ -475,24 +475,6 @@ raplp -f openapi.yaml --dex <PATH>
 
 <br>
 <details>
-<summary><strong>Validering som sparar regelutfall i SARIF-format</strong></summary>
-
-För att spara regelutfallet i SARIF-format (2.1.0) vilket är ett standardformat som kan läsas av andra verktyg, lägg till `--sarif <FILE>`.<br>
-Filen måste ha filändelsen `.sarif` eller `.json`. Filen sparas på angiven sökväg, relativt till katalogen där RAP-LP körs. En befintlig fil skrivs över. Kataloger i sökvägen skapas inte, utan måste finnas.
-
-```bash
-raplp -f openapi.yaml --sarif raplp.sarif
-```
-
-- Varje regelbrott blir ett resultat med regelns id, allvarlighetsgrad, krav, sökväg och position i specifikationen, samt en länk till designregeln.
-- Med `--strict` skrivs fel från OAS3-valideringen som resultat under regeln `OAS3-STRICT`, eftersom profilreglerna då inte hunnit köras.
-- Om specifikationen inte kan läsas eller parsas skrivs ingen fil.
-- Filen skrivs även när ett kriterium (`--failOnError`, `--failOnWarning`, `--minConformance`) inte uppfylls och körningen avslutas med exitkod `22`.
-
-</details>
-
-<br>
-<details>
 <summary><strong>Validering som genererar JUnit xml rapport med gräns för följsamhet</strong></summary>
 För att spara information om regelutfall från diagnostiseringen till en JUnit xml-fil, lägg till `--junit`.
 
@@ -552,6 +534,7 @@ flowchart TD
     L --> K
     M --> K
     N --> K
+    P --> K
 ```
 
 ---
