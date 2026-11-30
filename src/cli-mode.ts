@@ -9,7 +9,6 @@ import { Document as SpectralDocument } from '@stoplight/spectral-core';
 import type { TFunction } from 'i18next';
 import { importAndCreateRuleInstances } from './util/ruleUtil.js';
 import { RapLPCustomSpectral } from './util/RapLPCustomSpectral.js';
-import { RapLPCustomSpectralDiagnostic } from './util/RapLPCustomSpectralDiagnostic.js';
 import { RapLPDiagnostic } from './util/RapLPDiagnostic.js';
 import { AggregateError } from './util/RapLPCustomErrorInfo.js';
 import { ExcelReportProcessor } from './util/excelReportProcessor.js';
@@ -154,34 +153,41 @@ async function runAndReport(
   const diagnosticReports = diagnostic.processDiagnosticInformation();
   const { diagnosticInformation: info } = diagnostic;
 
-  if (argv.dex != null) {
-    writeExcelReport(argv.dex, diagnostic, output, t);
+  output.ruleTables(info, argv.verbose ?? false);
+  if (argv.verbose) {
+    output.ruleResults(result);
+  } else {
+    output.verboseHint();
   }
 
+  const excelReport = argv.dex != null ? writeExcelReport(argv.dex, diagnostic, output, t) : undefined;
   const timestamp = formatTimestamp(new Date());
   if (argv.logDiagnostic) {
     await writeLogFile(argv.logDiagnostic, timestamp, diagnosticReports, false);
-    output.success(t('cli.diagnosticOutput', { filePath: argv.logDiagnostic }));
-  } else {
-    output.ruleTables(info, argv.verbose ?? false);
   }
   if (argv.logError) {
     await writeLogFile(argv.logError, timestamp, result, argv.append);
-    output.success(t('cli.validationOutput', { filePath: argv.logError }));
-  } else if (argv.verbose) {
-    output.ruleResults(result);
   }
+  output.fileList({ excelReport, logDiagnostic: argv.logDiagnostic, logError: argv.logError });
 
   const outcome: RuleOutcome = {
     passed: info.executedUniqueRules?.length ?? 0,
     failed: info.executedUniqueRulesWithError?.length ?? 0,
   };
-  const criteria = activeCriteria(argv);
-  output.summary(outcome, info.notApplicableRules?.length ?? 0, criteria, argv.minConformance);
-  evaluateCriteria(argv, result, outcome, criteria, output);
-
-  if (!argv.verbose && (!argv.logDiagnostic || !argv.logError)) {
-    output.verboseHint();
+  const unmetCriteria = findUnmetCriteria(result, outcome, {
+    failOnError: argv.failOnError,
+    failOnWarning: argv.failOnWarning,
+    minConformance: argv.minConformance,
+  });
+  output.summary(
+    outcome,
+    info.notApplicableRules?.length ?? 0,
+    activeCriteria(argv),
+    unmetCriteria,
+    argv.minConformance,
+  );
+  if (unmetCriteria.length > 0) {
+    process.exitCode ??= ExitCode.CriteriaNotMet;
   }
 }
 
@@ -191,33 +197,22 @@ function activeCriteria(argv: CliArgs): CriterionFlag[] {
   );
 }
 
-function evaluateCriteria(
-  argv: CliArgs,
-  result: RapLPCustomSpectralDiagnostic[],
-  outcome: RuleOutcome,
-  criteria: CriterionFlag[],
+/** Writes the conformance report. Returns undefined when it could not be written and the exit code is set. */
+function writeExcelReport(
+  outputFilePath: string,
+  diagnostic: RapLPDiagnostic,
   output: CliOutput,
-) {
-  const unmetCriteria = findUnmetCriteria(result, outcome, {
-    failOnError: argv.failOnError,
-    failOnWarning: argv.failOnWarning,
-    minConformance: argv.minConformance,
-  });
-  output.criteriaOutcome(criteria, unmetCriteria, outcome, argv.minConformance);
-  if (unmetCriteria.length > 0) {
-    process.exitCode ??= ExitCode.CriteriaNotMet;
-  }
-}
-
-function writeExcelReport(outputFilePath: string, diagnostic: RapLPDiagnostic, output: CliOutput, t: TFunction) {
+  t: TFunction,
+): ExcelReportProcessor | undefined {
   try {
     const report = new ExcelReportProcessor({ outputFilePath });
     report.generateReportDocument(diagnostic);
-    output.excelReportStatus(report);
+    return report;
   } catch (excelError: any) {
     logErrorToFile(excelError);
     output.error(t('cli.excelReport.writeFailed', { message: excelError.message }));
     process.exitCode = ExitCode.InternalError;
+    return undefined;
   }
 }
 
@@ -246,7 +241,7 @@ async function writeParseErrorLog(
     }
     existingLogs.push(logData);
     await fs.promises.writeFile(filePath, JSON.stringify(existingLogs, null, 2), 'utf8');
-    output.success(t('cli.parserErrorLogged', { path: filePath }));
+    output.info(t('cli.parserErrorLogged', { path: filePath }));
   } catch (fileErr: any) {
     output.error(t('cli.parserLogWriteFailed'), fileErr.message);
     process.exitCode = ExitCode.InternalError;

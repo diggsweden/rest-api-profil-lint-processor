@@ -355,12 +355,12 @@ RAP-LP erbjuder stöd för att logga fel, exportera diagnostiseringsinformation 
 <details>
 <summary><strong>Flaggor för loggning</strong></summary>
 
-| Flagga                | Beskrivning                                                                                             | Typ     | Standard            | Obligatorisk |
-| --------------------- | ------------------------------------------------------------------------------------------------------- | ------- | ------------------- | ------------ |
-| `-l, --logError`      | Sökväg till fil för felloggning från RAP-LP. Om inte angiven skrivs loggen till stdout med `--verbose`. | string  | stdout (om ej satt) | Nej          |
-| `-a, --append`        | Append—utökar loggen i befintlig felloggningsfil (om `--logError` används).                             | boolean | `false`             | Nej          |
-| `-d, --logDiagnostic` | Sökväg till fil för diagnostiseringsinformation från RAP-LP i JSON-format.                              | string  | –                   | Nej          |
-| `--dex`               | Sökväg till fil för diagnostiseringsinformation från RAP-LP i Excel-format.                             | string  | –                   | Nej          |
+| Flagga                | Beskrivning                                                                                         | Typ     | Standard | Obligatorisk |
+| --------------------- | --------------------------------------------------------------------------------------------------- | ------- | -------- | ------------ |
+| `-l, --logError`      | Sökväg till fil för felloggning från RAP-LP. Regelutfallet visas även i terminalen med `--verbose`. | string  | –        | Nej          |
+| `-a, --append`        | Append—utökar loggen i befintlig felloggningsfil (om `--logError` används).                         | boolean | `false`  | Nej          |
+| `-d, --logDiagnostic` | Sökväg till fil för diagnostiseringsinformation från RAP-LP i JSON-format.                          | string  | –        | Nej          |
+| `--dex`               | Sökväg till avstämningsfil i Excel-format.                                                          | string  | –        | Nej          |
 
 </details>
 <br>

@@ -50,12 +50,12 @@
         "designRule": "designregel"
       }
     },
-    "diagnosticOutput": "Skriver diagnostiseringsinformation från RAP-LP till {{filePath}}",
-    "validationOutput": "Skriver inspektions-/valideringsinformation från RAP-LP till {{filePath}}",
+    "diagnosticOutput": "Diagnostik: {{filePath}}",
+    "validationOutput": "Valideringslogg: {{filePath}}",
     "excelReport": {
-      "fileLocked": "Avstämningsfilen {{lockedFilePath}} är låst (öppen i Excel?), skriver till {{outputFilePath}} i stället",
-      "updating": "Uppdaterar avstämningsfil {{filePath}}, kommentarer och övriga ändringar bevaras",
-      "writing": "Skriver avstämningsfil i Excel-format från RAP-LP till {{filePath}}",
+      "fileLocked": "Avstämningsfilen {{lockedFilePath}} är låst (öppen i Excel?), sparade till ny fil i stället",
+      "updating": "Avstämningsfil (uppdaterad, kommentarer bevaras): {{filePath}}",
+      "writing": "Avstämningsfil: {{filePath}}",
       "unknownFileProfileVersion": "Kunde inte avgöra vilken version av REST API-profilen avstämningsfilen avser, RAP-LP använder version {{templateVersion}}",
       "unknownVersion": "okänd",
       "profileVersionMismatch": "Avstämningsfilen avser version {{fileVersion}} av REST API-profilen men RAP-LP använder version {{templateVersion}}, regler kan saknas eller ha ändrats",
@@ -64,19 +64,16 @@
       "resolvedInProgress": "Status \"Pågående\" ersatt med OK för regler som nu validerats OK: {{rules}}",
       "writeFailed": "Misslyckades att skriva avstämningsfil i Excel-format: {{message}}"
     },
+    "files": {
+      "label": "Sparade filer"
+    },
     "criteria": {
       "requirementsLabel": "Kriterier",
       "requirement": {
         "minConformance": "Regeluppfyllnadsgrad minst {{threshold}}% (--minConformance)",
         "failOnError": "Alla SKALL-krav uppfyllda (--failOnError)",
         "failOnWarning": "Alla SKALL- och BÖR-krav uppfyllda (--failOnWarning)"
-      },
-      "failOnErrorMet": "Kriteriet --failOnError är uppfyllt: alla SKALL-krav uppfylls.",
-      "failOnWarningMet": "Kriteriet --failOnWarning är uppfyllt: alla SKALL- och BÖR-krav uppfylls.",
-      "minConformanceMet": "Kriteriet --minConformance är uppfyllt: {{conformance}}% är inte under {{threshold}}%.",
-      "failOnErrorNotMet": "Kriteriet --failOnError är inte uppfyllt. SKALL-krav som inte uppfylls: {{rules}}",
-      "failOnWarningNotMet": "Kriteriet --failOnWarning är inte uppfyllt. SKALL- eller BÖR-krav som inte uppfylls: {{rules}}",
-      "minConformanceNotMet": "Kriteriet --minConformance är inte uppfyllt: {{conformance}}% är under {{threshold}}%."
+      }
     },
     "help": {
       "options": "Alternativ:",
@@ -86,10 +83,10 @@
       "file": "[cli mode] Sökväg till YAML-filen",
       "categories": "[cli mode] Regelkategorier separerade med kommatecken.",
       "availableCategories": "Tillgängliga kategorier:",
-      "logError": "Sökväg till fil med eventuell felloggningsinformation från RAP-LP. Om den inte anges skrivs felet till stdout.",
+      "logError": "Sökväg till fil med eventuell felloggningsinformation från RAP-LP. Regelutfallet visas även i terminalen med --verbose.",
       "append": "Utöka loginformationen i en befintlig felloggfil när den anges.",
       "logDiagnostic": "Sökväg till diagnostiseringsinformation från RAP-LP. Om den anges skrivs diagnostiseringsinformationen till filen i JSON-format.",
-      "dex": "Sökväg till diagnostiseringsinformation från RAP-LP. Om den anges skrivs diagnostiseringsinformationen till filen i Excel-format.",
+      "dex": "Sökväg till avstämningsfil i Excel-format.",
       "enableUrlValidation": "[api-mode] Möjliggör validering av filer via URL.",
       "urlValidationConfigFile": "[api-mode] Sökväg till konfigurationsfil för URL-validering. Faller tillbaka på ./urlValidationConfig.cjs",
       "strict": "Aktivera strict mode för validering av semantik och struktur.",

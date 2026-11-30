@@ -11,6 +11,12 @@ import { ExcelReportProcessor } from './excelReportProcessor.js';
 import { SpecParseError } from './RapLPSpecParseError.js';
 import { calculateConformance, RuleOutcome, UnmetCriterion } from './exitCriteria.js';
 
+export type WrittenFiles = {
+  excelReport?: ExcelReportProcessor;
+  logDiagnostic?: string;
+  logError?: string;
+};
+
 export type CriterionFlag = 'failOnError' | 'failOnWarning' | 'minConformance';
 
 const byId = (a: { id?: string }, b: { id?: string }) => (a.id ?? '').localeCompare(b.id ?? '', 'sv');
@@ -26,8 +32,8 @@ export class CliOutput {
     console.log(chalk.yellow(message));
   }
 
-  success(message: string) {
-    console.log(chalk.green(message));
+  info(message: string) {
+    console.log(chalk.cyan(message));
   }
 
   strictIssues(issues: Issue[]) {
@@ -56,30 +62,38 @@ export class CliOutput {
     }
   }
 
-  excelReportStatus(report: ExcelReportProcessor) {
+  /** Lists the written files. */
+  fileList({ excelReport, logDiagnostic, logError }: WrittenFiles) {
+    if (!excelReport && !logDiagnostic && !logError) return;
     const { t } = this;
+    const entry = (message: string) => console.log(chalk.cyan(`  - ${message}`));
+
+    console.log(`\n${t('cli.files.label')}:`);
+    if (excelReport) {
+      const key = excelReport.isBasedOnExistingFile ? 'updating' : 'writing';
+      entry(t(`cli.excelReport.${key}`, { filePath: excelReport.outputFilePath }));
+      this.excelReportNotes(excelReport);
+    }
+    if (logDiagnostic) entry(t('cli.diagnosticOutput', { filePath: logDiagnostic }));
+    if (logError) entry(t('cli.validationOutput', { filePath: logError }));
+  }
+
+  private excelReportNotes(report: ExcelReportProcessor) {
+    const { t } = this;
+    const warning = (message: string) => this.warning(`    ${message}`);
     if (report.lockedFilePath) {
-      this.warning(
-        t('cli.excelReport.fileLocked', {
-          lockedFilePath: report.lockedFilePath,
-          outputFilePath: report.outputFilePath,
-        }),
-      );
-    } else if (report.isBasedOnExistingFile) {
-      this.success(t('cli.excelReport.updating', { filePath: report.outputFilePath }));
-    } else {
-      this.success(t('cli.excelReport.writing', { filePath: report.outputFilePath }));
+      warning(t('cli.excelReport.fileLocked', { lockedFilePath: report.lockedFilePath }));
     }
     if (report.isBasedOnExistingFile) {
       const { templateProfileVersion, fileProfileVersion } = report;
       if (!fileProfileVersion) {
-        this.warning(
+        warning(
           t('cli.excelReport.unknownFileProfileVersion', {
             templateVersion: templateProfileVersion ?? t('cli.excelReport.unknownVersion'),
           }),
         );
       } else if (templateProfileVersion && fileProfileVersion !== templateProfileVersion) {
-        this.warning(
+        warning(
           t('cli.excelReport.profileVersionMismatch', {
             fileVersion: fileProfileVersion,
             templateVersion: templateProfileVersion,
@@ -87,14 +101,14 @@ export class CliOutput {
         );
       }
       if (report.missingRules.length > 0) {
-        this.warning(t('cli.excelReport.missingRules', { rules: report.missingRules.join(', ') }));
+        warning(t('cli.excelReport.missingRules', { rules: report.missingRules.join(', ') }));
       }
     }
     if (report.keptInProgressRules.length > 0) {
-      this.warning(t('cli.excelReport.keptInProgress', { rules: report.keptInProgressRules.join(', ') }));
+      warning(t('cli.excelReport.keptInProgress', { rules: report.keptInProgressRules.join(', ') }));
     }
     if (report.resolvedInProgressRules.length > 0) {
-      this.success(t('cli.excelReport.resolvedInProgress', { rules: report.resolvedInProgressRules.join(', ') }));
+      this.info(`    ${t('cli.excelReport.resolvedInProgress', { rules: report.resolvedInProgressRules.join(', ') })}`);
     }
   }
 
@@ -155,8 +169,14 @@ export class CliOutput {
     );
   }
 
-  /** Prints the rule counts, the conformance and the active criteria. */
-  summary(outcome: RuleOutcome, notApplicable: number, criteria: CriterionFlag[], minConformance?: number) {
+  /** Prints the rule counts, the conformance and whether each active criterion is met in green, or not in red. */
+  summary(
+    outcome: RuleOutcome,
+    notApplicable: number,
+    criteria: CriterionFlag[],
+    unmetCriteria: UnmetCriterion[],
+    minConformance?: number,
+  ) {
     const { t } = this;
     console.log(chalk.whiteBright(`\n${t('cli.ruleExecution.summaryTitle')}`));
     console.log(
@@ -179,40 +199,23 @@ export class CliOutput {
       );
     }
     if (criteria.length > 0) {
+      if (lines.length > 0) lines.push('');
       lines.push(`${t('cli.criteria.requirementsLabel')}:`);
-      criteria.forEach((flag) =>
-        lines.push(`  - ${t(`cli.criteria.requirement.${flag}`, { threshold: minConformance })}`),
-      );
+      criteria.forEach((flag) => {
+        const requirement = t(`cli.criteria.requirement.${flag}`, { threshold: minConformance });
+        const unmet = unmetCriteria.find((criterion) => criterion.flag === flag);
+        if (!unmet) {
+          lines.push(chalk.green(`  ✔ ${requirement}`));
+        } else if (unmet.flag === 'minConformance') {
+          lines.push(chalk.red(`  ✘ ${requirement}`));
+        } else {
+          lines.push(chalk.red(`  ✘ ${requirement}: ${unmet.ruleIds.join(', ')}`));
+        }
+      });
     }
     if (lines.length > 0) {
       console.log(`\n${lines.join('\n')}`);
     }
-  }
-
-  /** Prints whether each active criterion is met (green) or not (red). */
-  criteriaOutcome(
-    criteria: CriterionFlag[],
-    unmetCriteria: UnmetCriterion[],
-    outcome: RuleOutcome,
-    minConformance?: number,
-  ) {
-    if (criteria.length === 0) return;
-    const { t } = this;
-    console.log('');
-    criteria.forEach((flag) => {
-      const unmet = unmetCriteria.find((criterion) => criterion.flag === flag);
-      if (!unmet) {
-        this.success(
-          t(`cli.criteria.${flag}Met`, { conformance: calculateConformance(outcome), threshold: minConformance }),
-        );
-      } else if (unmet.flag === 'minConformance') {
-        this.error(
-          t('cli.criteria.minConformanceNotMet', { conformance: unmet.conformance, threshold: unmet.threshold }),
-        );
-      } else {
-        this.error(t(`cli.criteria.${unmet.flag}NotMet`, { rules: unmet.ruleIds.join(', ') }));
-      }
-    });
   }
 
   verboseHint() {
