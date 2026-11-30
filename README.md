@@ -384,6 +384,7 @@ När `--allowExternalRefs` används läser RAP-LP de filer och hämtar de https-
 - En filreferens kan peka på vilken fil som helst som användaren som kör RAP-LP har läsrättighet till, även utanför projektets katalog. Innehållet kan synas i valideringsresultatet.
 - En https-referens gör att RAP-LP anropar den angivna adressen, även interna adresser som datorn eller CI-miljön når.
 - I CI-miljöer som validerar specifikationer från externa bidrag, till exempel pull requests från forkar, bör flaggan inte användas.
+
 </details>
 <br>
 
@@ -977,6 +978,7 @@ Se till att containern har rättigheter att skriva till den katalog som du mount
    ```
 
 4. Beroende på din miljö och vilka möjligheter du har, hantera åtkomstproblemet mer beständigt och återställ tidigare läs- och skrivrättigheter.
+
 5. Du kan även prova:
 
    ```bash
