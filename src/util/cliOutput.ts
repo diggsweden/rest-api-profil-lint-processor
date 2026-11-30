@@ -42,7 +42,7 @@ export class CliOutput {
   }
 
   info(message: string) {
-    console.log(chalk.cyan(message));
+    console.log(message);
   }
 
   strictIssues(issues: Issue[]) {
@@ -75,7 +75,7 @@ export class CliOutput {
   private fileList({ excelReport, logDiagnostic, logError }: WrittenFiles) {
     if (!excelReport && !logDiagnostic && !logError) return;
     const { t } = this;
-    const entry = (message: string) => console.log(chalk.cyan(`  - ${message}`));
+    const entry = (message: string) => console.log(`  - ${message}`);
 
     console.log(`\n${t('cli.files.label')}:`);
     if (excelReport) {
