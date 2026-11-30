@@ -7,8 +7,7 @@ WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm ci --no-audit --no-fund --ignore-scripts && \
-    npm rebuild better-sqlite3
+RUN npm ci --no-audit --no-fund --ignore-scripts
 
 COPY . .
 
@@ -31,6 +30,6 @@ COPY --from=build /app/rap-lp-openapi.yaml ./rap-lp-openapi.yaml
 COPY --from=build /app/urlValidationConfig.cjs ./urlValidationConfig.cjs
 
 RUN chown -R node:node /app
-USER node
+USER 1000
 
 ENTRYPOINT ["node", "dist/app.js"]

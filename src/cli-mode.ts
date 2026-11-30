@@ -34,6 +34,7 @@ export type CliArgs = {
   logDiagnostic?: string;
   dex?: string;
   strict?: boolean;
+  allowExternalRefs?: boolean;
   lang?: string;
   failOnError?: boolean;
   failOnWarning?: boolean;
@@ -97,7 +98,12 @@ async function parseSpecification(
   try {
     const parseResult = await parseApiSpecInput(
       { filePath },
-      { strict: argv.strict ?? false, preferJsonError: detectSpecFormatPreference(filePath, undefined, 'auto') },
+      {
+        strict: argv.strict ?? false,
+        preferJsonError: detectSpecFormatPreference(filePath, undefined, 'auto'),
+        // External refs are opt-in and only supported in CLI mode.
+        allowExternalRefs: argv.allowExternalRefs ?? false,
+      },
       context,
     );
     if (parseResult.strictIssues && parseResult.strictIssues.length > 0) {
