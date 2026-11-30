@@ -30,6 +30,6 @@ COPY --from=build /app/rap-lp-openapi.yaml ./rap-lp-openapi.yaml
 COPY --from=build /app/urlValidationConfig.cjs ./urlValidationConfig.cjs
 
 RUN chown -R node:node /app
-USER node
+USER 1000
 
 ENTRYPOINT ["node", "dist/app.js"]
