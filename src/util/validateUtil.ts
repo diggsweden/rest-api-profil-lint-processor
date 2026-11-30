@@ -20,6 +20,7 @@ import { SpecParseError, SpecParseErrorSource} from './RapLPSpecParseError.js';
 import { Issue } from './Issue.js';
 import { RuleExecutionContext } from './RuleExecutionContext.js';
 import { translator } from '../i18n.js';
+import { isAllowedExternalRef } from './externalRefPolicy.js';
 import { mapValidationExecutionError } from './mapValidationExecutionError.js';
 import { findRefTargetMismatches } from './refTargetCheck.js';
 
@@ -62,6 +63,11 @@ export type ParseOptions = {
   maxSnippetLength?: number;
   disableSanity?: boolean;
   strict?: boolean;
+  /**
+   * Allow external $refs. Only honoured for file input (CLI mode), where relative refs
+   * can be resolved against the spec file. Ignored for raw/parsed input (API mode).
+   */
+  allowExternalRefs?: boolean;
 };
 export type PreferJsonOption = 'auto' | 'never' | 'always';
 
@@ -111,12 +117,21 @@ export async function parseApiSpecInput(input: SpecInput,
   const strict = opts.strict ?? false; // Strict flag is normally set to false
   const t = translator(context.locale);
   
+  // Preserve the original source path for relative reference resolution.
+  // Spectral and swagger-parser resolve a relative path against the working directory themselves.
+  const sourcePath = 'filePath' in input ? input.filePath : undefined;
+  // External refs are only allowed for file input. Raw/parsed input (API mode) has no
+  // base path, so relative refs would be resolved against the server's own filesystem.
+  const allowExternalRefs = (opts.allowExternalRefs ?? false) && sourcePath !== undefined;
+
   if ('parsed' in input) { // Checks if content is alreay parsed
     const parsed = input.parsed;
     if (!isOpenApiLike(parsed)) {
       throw new SpecParseError(t('validation.invalidParsedOpenApi'),
          { source: 'unknown', stage: 'sanity' });
     }
+    //Make sure that parsed specification is secure
+    ensureIsSecureOpenApiLike(parsed, 'unknown', t, false);
     const serialized = JSON.stringify(parsed, null, 2); // Serialize raw format
     const strictIssues = strict ? await runStrictValidation(serialized, 'json', context, t) : undefined;
     return { format: 'json', raw: serialized, parsed, strictIssues };
@@ -188,11 +203,11 @@ export async function parseApiSpecInput(input: SpecInput,
   //Make sure parsed specification is OpenAPI like
   ensureIsOpenApiLike(parsedSpec,target, t);
   //Make sure parsed specification is a secure OpenAPI like
-  ensureIsSecureOpenApiLike(parsedSpec,target, t);
+  ensureIsSecureOpenApiLike(parsedSpec, target, t, allowExternalRefs);
   
   //If here - we have a parsed openapi object.
   // Strict mode: Spectral (oas3-schema + selected rules) handles both structural and semantic validation.
-  const strictIssues = strict ? await runStrictValidation(raw, target, context, t) : undefined;
+  const strictIssues = strict ? await runStrictValidation(raw, target, context, t, sourcePath) : undefined;
   return { format: target, raw, parsed: parsedSpec, strictIssues };
 }
 /**
@@ -246,12 +261,17 @@ function stripLeadingCommentsAndWhitespace(raw: string): string {
   }
   return lines.slice(i).join('\n');
 }
-function ensureIsSecureOpenApiLike(parsed: any, target: any, t: ReturnType<typeof translator>) {
+function ensureIsSecureOpenApiLike(parsed: any, target: any, t: ReturnType<typeof translator>, allowExternalRefs = false) {
 
   const violations: string[] = [];
-  //Look for external $refs
-  if (findExternalRefs(parsed).length > 0) {
+  const externalRefs = findExternalRefs(parsed);
+  // Look for external $refs unless explicitly allowed.
+  if (!allowExternalRefs && externalRefs.length > 0) {
     violations.push(t('validation.externalRefsNotAllowed'));
+  }
+  // Even when allowed, only local files and https are permitted (http and other schemes are blocked).
+  if (allowExternalRefs && externalRefs.some((r) => !isAllowedExternalRef(r.ref))) {
+    violations.push(t('validation.externalRefSchemeNotAllowed'));
   }
   /*const details = externalRefs
     .map(ref => `${ref.path}: ${ref.ref}`)
@@ -368,7 +388,7 @@ export function getRawFromInput(input: SpecInput, t: ReturnType<typeof translato
   } else if ('parsed' in input) {
     throw new Error(t('validation.invalidInputVariant'));
   }
-  throw new Error('Unexpected error - invalid input when trying to get raw from input');
+  throw new Error(t('validation.unexpectedInvalidInput'));
 }
 
 /**
@@ -383,10 +403,11 @@ async function runStrictValidation(
   target: 'json' | 'yaml',
   context: RuleExecutionContext,
   t: ReturnType<typeof translator>,
+  sourcePath?: string,
 ): Promise<Issue[] | undefined> {
   const parser = (target === 'json' ? Parsers.Json : Parsers.Yaml) as unknown as IParser<any>;
   try {
-    const document = new SpectralDocument(raw, parser, '');
+    const document = new SpectralDocument(raw, parser, sourcePath ?? ''); 
     const diagnostics = await semanticValidate(document, context);
     const spectralIssues = IssueHelper.spectralDiagnosticsToIssues(diagnostics, true /* addOneToLine */);
     // Spectral's oas3-schema accepts a $ref anywhere an object may be. Check the kind of target here.
