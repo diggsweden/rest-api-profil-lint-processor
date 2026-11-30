@@ -174,7 +174,6 @@ async function runAndReport(
   if (argv.logError) {
     await writeLogFile(argv.logError, timestamp, result, argv.append);
   }
-  output.fileList({ excelReport, logDiagnostic: argv.logDiagnostic, logError: argv.logError });
 
   const outcome: RuleOutcome = {
     passed: info.executedUniqueRules?.length ?? 0,
@@ -185,13 +184,14 @@ async function runAndReport(
     failOnWarning: argv.failOnWarning,
     minConformance: argv.minConformance,
   });
-  output.summary(
+  output.summary({
     outcome,
-    info.notApplicableRules?.length ?? 0,
-    activeCriteria(argv),
+    notApplicable: info.notApplicableRules?.length ?? 0,
+    files: { excelReport, logDiagnostic: argv.logDiagnostic, logError: argv.logError },
+    criteria: activeCriteria(argv),
     unmetCriteria,
-    argv.minConformance,
-  );
+    minConformance: argv.minConformance,
+  });
   if (unmetCriteria.length > 0) {
     process.exitCode ??= ExitCode.CriteriaNotMet;
   }

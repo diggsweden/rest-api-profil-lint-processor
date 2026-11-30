@@ -19,6 +19,15 @@ export type WrittenFiles = {
 
 export type CriterionFlag = 'failOnError' | 'failOnWarning' | 'minConformance';
 
+export type SummaryInput = {
+  outcome: RuleOutcome;
+  notApplicable: number;
+  files?: WrittenFiles;
+  criteria: CriterionFlag[];
+  unmetCriteria: UnmetCriterion[];
+  minConformance?: number;
+};
+
 const byId = (a: { id?: string }, b: { id?: string }) => (a.id ?? '').localeCompare(b.id ?? '', 'sv');
 
 export class CliOutput {
@@ -62,8 +71,8 @@ export class CliOutput {
     }
   }
 
-  /** Lists the written files. */
-  fileList({ excelReport, logDiagnostic, logError }: WrittenFiles) {
+  /** Lists the written files, with notes about the conformance report directly below it. */
+  private fileList({ excelReport, logDiagnostic, logError }: WrittenFiles) {
     if (!excelReport && !logDiagnostic && !logError) return;
     const { t } = this;
     const entry = (message: string) => console.log(chalk.cyan(`  - ${message}`));
@@ -174,14 +183,8 @@ export class CliOutput {
     );
   }
 
-  /** Prints the rule counts, the conformance and whether each active criterion is met in green, or not in red. */
-  summary(
-    outcome: RuleOutcome,
-    notApplicable: number,
-    criteria: CriterionFlag[],
-    unmetCriteria: UnmetCriterion[],
-    minConformance?: number,
-  ) {
+  /** Prints the rule counts, the conformance, the saved files and whether each active criterion is met. */
+  summary({ outcome, notApplicable, files = {}, criteria, unmetCriteria, minConformance }: SummaryInput) {
     const { t } = this;
     console.log(chalk.whiteBright(`\n${t('cli.ruleExecution.summaryTitle')}`));
     console.log(
@@ -193,34 +196,35 @@ export class CliOutput {
     );
 
     const executed = outcome.passed + outcome.failed;
-    const lines: string[] = [];
     if (executed > 0) {
-      lines.push(
-        t('cli.ruleExecution.summaryConformance', {
+      console.log(
+        `\n${t('cli.ruleExecution.summaryConformance', {
           conformance: calculateConformance(outcome),
           passed: outcome.passed,
           executed,
-        }),
+        })}`,
       );
     }
-    if (criteria.length > 0) {
-      if (lines.length > 0) lines.push('');
-      lines.push(`${t('cli.criteria.requirementsLabel')}:`);
-      criteria.forEach((flag) => {
-        const requirement = t(`cli.criteria.requirement.${flag}`, { threshold: minConformance });
-        const unmet = unmetCriteria.find((criterion) => criterion.flag === flag);
-        if (!unmet) {
-          lines.push(chalk.green(`  ✔ ${requirement}`));
-        } else if (unmet.flag === 'minConformance') {
-          lines.push(chalk.red(`  ✘ ${requirement}`));
-        } else {
-          lines.push(chalk.red(`  ✘ ${requirement}: ${unmet.ruleIds.join(', ')}`));
-        }
-      });
-    }
-    if (lines.length > 0) {
-      console.log(`\n${lines.join('\n')}`);
-    }
+    this.fileList(files);
+    this.criteriaList(criteria, unmetCriteria, minConformance);
+  }
+
+  /** Lists the active criteria, met ones in green and unmet ones in red. */
+  private criteriaList(criteria: CriterionFlag[], unmetCriteria: UnmetCriterion[], minConformance?: number) {
+    if (criteria.length === 0) return;
+    const { t } = this;
+    console.log(`\n${t('cli.criteria.requirementsLabel')}:`);
+    criteria.forEach((flag) => {
+      const requirement = t(`cli.criteria.requirement.${flag}`, { threshold: minConformance });
+      const unmet = unmetCriteria.find((criterion) => criterion.flag === flag);
+      if (!unmet) {
+        console.log(chalk.green(`  ✔ ${requirement}`));
+      } else if (unmet.flag === 'minConformance') {
+        console.log(chalk.red(`  ✘ ${requirement}`));
+      } else {
+        console.log(chalk.red(`  ✘ ${requirement}: ${unmet.ruleIds.join(', ')}`));
+      }
+    });
   }
 
   /** Prints the --verbose hint, separated by a blank line when it follows other output. */
