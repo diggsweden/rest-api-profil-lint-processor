@@ -218,11 +218,11 @@ export class CliOutput {
       const requirement = t(`cli.criteria.requirement.${flag}`, { threshold: minConformance });
       const unmet = unmetCriteria.find((criterion) => criterion.flag === flag);
       if (!unmet) {
-        console.log(chalk.green(`  ✔ ${requirement}`));
+        console.log(chalk.green(`  ✓ ${requirement}`));
       } else if (unmet.flag === 'minConformance') {
-        console.log(chalk.red(`  ✘ ${requirement}`));
+        console.log(chalk.red(`  ✗ ${requirement}`));
       } else {
-        console.log(chalk.red(`  ✘ ${requirement}: ${unmet.ruleIds.join(', ')}`));
+        console.log(chalk.red(`  ✗ ${requirement}: ${unmet.ruleIds.join(', ')}`));
       }
     });
   }

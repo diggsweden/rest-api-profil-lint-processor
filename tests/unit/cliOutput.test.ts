@@ -73,7 +73,7 @@ describe('CliOutput.summary', () => {
     expect(lines).toEqual(header);
   });
 
-  it('markerar uppfyllda kriterier med ✔ och ej uppfyllda med ✘ i flaggornas ordning', () => {
+  it('markerar uppfyllda kriterier med ✓ och ej uppfyllda med ✗ i flaggornas ordning', () => {
     const unmetCriteria: UnmetCriterion[] = [
       { flag: 'failOnError', ruleIds: ['DOK.03', 'VER.06'] },
       { flag: 'minConformance', conformance: 64, threshold: 90, passed: 27, executed: 42 },
@@ -90,9 +90,9 @@ describe('CliOutput.summary', () => {
       ...header,
       '',
       'Kriterier:',
-      '  ✘ Alla SKALL-krav uppfyllda (--failOnError): DOK.03, VER.06',
-      '  ✔ Alla SKALL- och BÖR-krav uppfyllda (--failOnWarning)',
-      '  ✘ Regeluppfyllnadsgrad minst 90% (--minConformance)',
+      '  ✗ Alla SKALL-krav uppfyllda (--failOnError): DOK.03, VER.06',
+      '  ✓ Alla SKALL- och BÖR-krav uppfyllda (--failOnWarning)',
+      '  ✗ Regeluppfyllnadsgrad minst 90% (--minConformance)',
     ]);
   });
 
@@ -105,7 +105,7 @@ describe('CliOutput.summary', () => {
       'OK: 0 | EJ OK: 0 | N/A: 3',
       '',
       'Kriterier:',
-      '  ✔ Alla SKALL-krav uppfyllda (--failOnError)',
+      '  ✓ Alla SKALL-krav uppfyllda (--failOnError)',
     ]);
   });
 
@@ -113,7 +113,7 @@ describe('CliOutput.summary', () => {
     new CliOutput(translator('en')).summary({ ...base, criteria: ['failOnError'] });
 
     expect(lines).toContain('Criteria:');
-    expect(lines).toContain('  ✔ All MUST (SKALL) requirements met (--failOnError)');
+    expect(lines).toContain('  ✓ All MUST (SKALL) requirements met (--failOnError)');
   });
 
   describe('sparade filer', () => {
@@ -133,7 +133,7 @@ describe('CliOutput.summary', () => {
         '  - Valideringslogg: l.log',
         '',
         'Kriterier:',
-        '  ✔ Alla SKALL-krav uppfyllda (--failOnError)',
+        '  ✓ Alla SKALL-krav uppfyllda (--failOnError)',
       ]);
     });
 
