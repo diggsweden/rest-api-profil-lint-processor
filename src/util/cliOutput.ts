@@ -25,7 +25,7 @@ export class CliOutput {
   constructor(private readonly t: TFunction) {}
 
   error(message: string, ...details: unknown[]) {
-    console.log(chalk.red(message), ...details);
+    console.log('%s', chalk.red(message), ...details);
   }
 
   warning(message: string) {

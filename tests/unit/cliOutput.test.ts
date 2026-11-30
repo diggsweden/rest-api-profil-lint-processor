@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { format } from 'node:util';
 import { translator } from '../../src/i18n.js';
 import { CliOutput } from '../../src/util/cliOutput.js';
 import type { ExcelReportProcessor } from '../../src/util/excelReportProcessor.js';
@@ -20,7 +21,7 @@ let lines: string[];
 beforeEach(() => {
   lines = [];
   jest.spyOn(console, 'log').mockImplementation((...args: unknown[]) => {
-    lines.push(...args.map(String).join(' ').split('\n'));
+    lines.push(...format(...args).split('\n'));
   });
 });
 
@@ -42,6 +43,14 @@ const excelReport = (overrides: Partial<Record<string, unknown>> = {}) =>
     resolvedInProgressRules: [],
     ...overrides,
   }) as unknown as ExcelReportProcessor;
+
+describe('CliOutput.error', () => {
+  it('skriver meddelandet och detaljerna utan att tolka formatkoder i meddelandet', () => {
+    sv().error('Kunde inte läsa %s eller %d', 'ENOENT');
+
+    expect(lines).toEqual(['Kunde inte läsa %s eller %d ENOENT']);
+  });
+});
 
 describe('CliOutput.summary', () => {
   const outcome = { passed: 27, failed: 15 };
