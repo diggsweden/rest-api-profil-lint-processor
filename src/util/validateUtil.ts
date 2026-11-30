@@ -118,7 +118,7 @@ export async function parseApiSpecInput(input: SpecInput,
   const t = translator(context.locale);
   
   // Preserve the original source path for relative reference resolution.
-  // Spectral and swagger-parser resolve a relative path against the working directory themselves.
+  // Spectral resolve a relative path against the working directory themselves.
   const sourcePath = 'filePath' in input ? input.filePath : undefined;
   // External refs are only allowed for file input. Raw/parsed input (API mode) has no
   // base path, so relative refs would be resolved against the server's own filesystem.
@@ -207,7 +207,7 @@ export async function parseApiSpecInput(input: SpecInput,
   
   //If here - we have a parsed openapi object.
   // Strict mode: Spectral (oas3-schema + selected rules) handles both structural and semantic validation.
-  const strictIssues = strict ? await runStrictValidation(raw, target, context, t, sourcePath) : undefined;
+  const strictIssues = strict ? await runStrictValidation(raw, target, context, t, sourcePath, allowExternalRefs) : undefined;
   return { format: target, raw, parsed: parsedSpec, strictIssues };
 }
 /**
@@ -404,11 +404,12 @@ async function runStrictValidation(
   context: RuleExecutionContext,
   t: ReturnType<typeof translator>,
   sourcePath?: string,
+  resolveExternalRefs = false,
 ): Promise<Issue[] | undefined> {
   const parser = (target === 'json' ? Parsers.Json : Parsers.Yaml) as unknown as IParser<any>;
   try {
     const document = new SpectralDocument(raw, parser, sourcePath ?? ''); 
-    const diagnostics = await semanticValidate(document, context);
+    const diagnostics = await semanticValidate(document, context, { resolveRefs: resolveExternalRefs });
     const spectralIssues = IssueHelper.spectralDiagnosticsToIssues(diagnostics, true /* addOneToLine */);
     // Spectral's oas3-schema accepts a $ref anywhere an object may be. Check the kind of target here.
     const refIssues = findRefTargetMismatches(document.data, (p) => {
@@ -440,6 +441,7 @@ async function ensureFetch(): Promise<typeof globalThis.fetch> {
  */
 export async function semanticValidate(apiSpecDocument: SpectralDocument,
   context: RuleExecutionContext,
+  opts: { resolveRefs?: boolean } = {},
 ): Promise<SpectralCore.ISpectralDiagnostic[]> {
   const runner = new RapLPCustomSpectral(context); 
 
@@ -474,6 +476,10 @@ rules: {}`;
       } else {
         bundled.rules[k].enabled = false;
       }
+    }
+    // With external refs allowed, validate the resolved document so errors inside external files are found.
+    if (opts.resolveRefs && bundled.rules['oas3-schema']) {
+      (bundled.rules['oas3-schema'] as any).resolved = true;
     }
     (runner as any).spectral.setRuleset(bundled);
     let obj: any;
