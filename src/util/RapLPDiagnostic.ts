@@ -206,14 +206,14 @@ class RapLPDiagnostic {
 }
 export { RapLPDiagnostic };
 
-interface DiagnosticRuleinfoSet {
+export interface DiagnosticRuleinfoSet {
   //--- Diagnostic information
   notApplicableRules: DiagnosticRuleInfo[];
   //--- Unique information
   executedUniqueRules: DiagnosticRuleInfo[];
   executedUniqueRulesWithError: DiagnosticRuleInfo[];
 }
-interface DiagnosticRuleInfo {
+export interface DiagnosticRuleInfo {
   id: string;
   area: string;
   requirement: string;
