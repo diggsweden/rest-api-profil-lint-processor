@@ -7,6 +7,7 @@ import { translator } from '../../src/i18n.js';
 import { CliOutput } from '../../src/util/cliOutput.js';
 import type { ExcelReportProcessor } from '../../src/util/excelReportProcessor.js';
 import type { DiagnosticRuleinfoSet } from '../../src/util/RapLPDiagnostic.js';
+import type { RapLPCustomSpectralDiagnostic } from '../../src/util/RapLPCustomSpectralDiagnostic.js';
 import type { UnmetCriterion } from '../../src/util/exitCriteria.js';
 
 jest.mock('chalk', () => {
@@ -40,7 +41,7 @@ const excelReport = (overrides: Partial<Record<string, unknown>> = {}) =>
     keptInProgressRules: [],
     resolvedInProgressRules: [],
     ...overrides,
-  } as unknown as ExcelReportProcessor);
+  }) as unknown as ExcelReportProcessor;
 
 describe('CliOutput.summary', () => {
   const outcome = { passed: 27, failed: 15 };
@@ -150,8 +151,9 @@ describe('CliOutput.ruleTables', () => {
   };
 
   it('visar bara ej godkända regler, sorterade på id, utan --verbose', () => {
-    sv().ruleTables(info, false);
+    const printed = sv().ruleTables(info, false);
 
+    expect(printed).toBe(true);
     expect(lines).toEqual([
       '<<<Verkställda och ej godkända regler - RAP-LP>>>\r',
       'STATUS\tOMRÅDE / IDENTIFIKATIONSNUMMER',
@@ -160,20 +162,69 @@ describe('CliOutput.ruleTables', () => {
     ]);
   });
 
-  it('visar även godkända och ej tillämpade regler med samma format med --verbose', () => {
+  it('visar även godkända och ej tillämpade regler, åtskilda av en tom rad, med --verbose', () => {
     sv().ruleTables(info, true);
 
-    expect(lines).toContain('OK\tVersionhantering / VER.05');
-    expect(lines).toContain('N/A\tAPI Request / ARQ.05');
-    expect(lines.filter((line) => line.startsWith('<<<'))).toEqual([
+    expect(lines).toEqual([
       '<<<Verkställda och godkända regler - RAP-LP>>>\r',
+      'STATUS\tOMRÅDE / IDENTIFIKATIONSNUMMER',
+      'OK\tVersionhantering / VER.05',
+      '',
       '<<<Verkställda och ej godkända regler - RAP-LP>>>\r',
+      'STATUS\tOMRÅDE / IDENTIFIKATIONSNUMMER',
+      'EJ OK\tDokumentation / DOK.03',
+      'EJ OK\tVersionhantering / VER.06',
+      '',
       '<<<Ej tillämpade regler - RAP-LP>>>\r',
+      'STATUS\tOMRÅDE / IDENTIFIKATIONSNUMMER',
+      'N/A\tAPI Request / ARQ.05',
     ]);
   });
 
-  it('hoppar över tabeller utan regler', () => {
-    sv().ruleTables({ ...info, executedUniqueRulesWithError: [] }, false);
+  it('hoppar över tabeller utan regler utan att lämna tomma rader', () => {
+    sv().ruleTables({ ...info, executedUniqueRulesWithError: [] }, true);
+
+    expect(lines.filter((line) => line.startsWith('<<<'))).toHaveLength(2);
+    expect(lines.filter((line) => line === '')).toHaveLength(1);
+  });
+
+  it('skriver ingenting och svarar false när det inte finns något att visa', () => {
+    const printed = sv().ruleTables({ ...info, executedUniqueRulesWithError: [] }, false);
+
+    expect(printed).toBe(false);
+    expect(lines).toEqual([]);
+  });
+});
+
+describe('CliOutput.verboseHint', () => {
+  it('skiljs från tidigare utskrift med en tom rad', () => {
+    sv().verboseHint(true);
+
+    expect(lines).toEqual(['', 'Kör med --verbose för att se alla regler och detaljerat regelutfall.']);
+  });
+
+  it('inleds inte med en tom rad när inget skrivits ut före', () => {
+    sv().verboseHint(false);
+
+    expect(lines).toEqual(['Kör med --verbose för att se alla regler och detaljerat regelutfall.']);
+  });
+});
+
+describe('CliOutput.ruleResults', () => {
+  it('visar regelutfallet sorterat på id under en rubrik', () => {
+    const results = [
+      { id: 'VER.06', severity: 'ERROR' },
+      { id: 'DOK.03', severity: 'WARNING' },
+    ] as RapLPCustomSpectralDiagnostic[];
+
+    sv().ruleResults(results);
+
+    expect(lines.slice(0, 2)).toEqual(['', '<<Regelutfall RAP-LP>>']);
+    expect(lines.filter((line) => line.startsWith('id:'))).toEqual(['id: DOK.03 ', 'id: VER.06 ']);
+  });
+
+  it('skriver ingenting när det inte finns något regelutfall', () => {
+    sv().ruleResults([]);
 
     expect(lines).toEqual([]);
   });

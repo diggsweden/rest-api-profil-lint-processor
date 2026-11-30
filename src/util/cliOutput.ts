@@ -113,31 +113,36 @@ export class CliOutput {
   }
 
   /** Lists the rules per outcome. Approved and not applicable rules are only listed in verbose mode. */
-  ruleTables(info: DiagnosticRuleinfoSet, verbose: boolean) {
+  ruleTables(info: DiagnosticRuleinfoSet, verbose: boolean): boolean {
     const { t } = this;
+    const tables: [title: string, status: string, rules: DiagnosticRuleInfo[] | undefined][] = [
+      [
+        t('cli.ruleExecution.rejectedTitle'),
+        chalk.bgRed(t('common.ruleStatus.notOk')),
+        info.executedUniqueRulesWithError,
+      ],
+    ];
     if (verbose) {
-      this.ruleTable(
+      tables.unshift([
         t('cli.ruleExecution.approvedTitle'),
         chalk.bgGreen(t('common.ruleStatus.ok')),
         info.executedUniqueRules,
-      );
-    }
-    this.ruleTable(
-      t('cli.ruleExecution.rejectedTitle'),
-      chalk.bgRed(t('common.ruleStatus.notOk')),
-      info.executedUniqueRulesWithError,
-    );
-    if (verbose) {
-      this.ruleTable(
+      ]);
+      tables.push([
         t('cli.ruleExecution.notApplicableTitle'),
         chalk.bgGrey(t('common.ruleStatus.notApplicable')),
         info.notApplicableRules,
-      );
+      ]);
     }
+    const nonEmpty = tables.filter(([, , rules]) => rules && rules.length > 0);
+    nonEmpty.forEach(([title, status, rules], index) => {
+      if (index > 0) console.log('');
+      this.ruleTable(title, status, rules ?? []);
+    });
+    return nonEmpty.length > 0;
   }
 
-  private ruleTable(title: string, status: string, rules: DiagnosticRuleInfo[] | undefined) {
-    if (!rules || rules.length === 0) return;
+  private ruleTable(title: string, status: string, rules: DiagnosticRuleInfo[]) {
     const { t } = this;
     console.log(chalk.green(title + '\r'));
     console.log(
@@ -151,7 +156,8 @@ export class CliOutput {
   }
 
   ruleResults(results: RapLPCustomSpectralDiagnostic[]) {
-    console.log(chalk.whiteBright(`\n\n${this.t('cli.ruleExecution.resultTitle')}`));
+    if (results.length === 0) return;
+    console.log(chalk.whiteBright(`\n${this.t('cli.ruleExecution.resultTitle')}`));
     [...results].sort(byId).forEach((result) => console.log(this.formatRuleResult(result)));
   }
 
@@ -217,8 +223,9 @@ export class CliOutput {
     }
   }
 
-  verboseHint() {
-    console.log(chalk.gray(`\n${this.t('cli.ruleExecution.verboseHint')}`));
+  /** Prints the --verbose hint, separated by a blank line when it follows other output. */
+  verboseHint(afterOutput: boolean) {
+    console.log(chalk.gray(`${afterOutput ? '\n' : ''}${this.t('cli.ruleExecution.verboseHint')}`));
   }
 }
 

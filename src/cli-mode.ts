@@ -153,11 +153,11 @@ async function runAndReport(
   const diagnosticReports = diagnostic.processDiagnosticInformation();
   const { diagnosticInformation: info } = diagnostic;
 
-  output.ruleTables(info, argv.verbose ?? false);
+  const printedTables = output.ruleTables(info, argv.verbose ?? false);
   if (argv.verbose) {
     output.ruleResults(result);
   } else {
-    output.verboseHint();
+    output.verboseHint(printedTables);
   }
 
   const excelReport = argv.dex != null ? writeExcelReport(argv.dex, diagnostic, output, t) : undefined;
