@@ -178,16 +178,6 @@ async function runAndReport(
     await writeLogFile(argv.logError, timestamp, result, argv.append);
   }
 
-  if (argv.junit) {
-    const junitReport = new junitReportProcessor({
-      outputFilePath: argv.junit,
-      inputFilePath: argv.file ?? '',
-      locale: context.locale,
-    });
-
-    await junitReport.generateReportDocument(diagnosticReports);
-  }
-
   const outcome: RuleOutcome = {
     passed: info.executedUniqueRules?.length ?? 0,
     failed: info.executedUniqueRulesWithError?.length ?? 0,
@@ -207,6 +197,24 @@ async function runAndReport(
   });
   if (unmetCriteria.length > 0) {
     process.exitCode ??= ExitCode.CriteriaNotMet;
+  }
+
+  if (argv.junit) {
+    const junitReport = new junitReportProcessor({
+      outputFilePath: argv.junit,
+      inputFilePath: argv.file ?? '',
+      locale: context.locale,
+    });
+
+    const filePath = argv.junit;
+    try {
+      await junitReport.generateReportDocument(diagnosticReports);
+      output.info(t('cli.junit.output', { filePath: filePath, }));
+    } catch (junitError: any) {
+      logErrorToFile(junitError);
+      output.error(t('cli.junit.writeFailed', { filePath: filePath, message: junitError.message }));
+      process.exitCode = ExitCode.InternalError;
+    }
   }
 }
 

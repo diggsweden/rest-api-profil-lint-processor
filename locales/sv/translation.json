@@ -80,7 +80,9 @@
       "ruleNotOk": "Regeln är inte godkänd.",
       "unknownRulestatus": "Okänd regelstatus för",
       "compliance": "RAP-LP - Följsamhet:",
-      "notCalculable": "Ej beräkningsbar"
+      "notCalculable": "Ej beräkningsbar",
+      "output": "JUnit-rapport skriven till {{filePath}}",
+      "writeFailed": "Misslyckades att skriva JUnit-rapport till {{filePath}}: {{message}}"
     },
     "help": {
       "options": "Alternativ:",
