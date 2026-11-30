@@ -132,12 +132,11 @@ export class CliOutput {
         t('cli.ruleExecution.notApplicableTitle'),
         chalk.bgGrey(t('common.ruleStatus.notApplicable')),
         info.notApplicableRules,
-        '/',
       );
     }
   }
 
-  private ruleTable(title: string, status: string, rules: DiagnosticRuleInfo[] | undefined, separator = ' / ') {
+  private ruleTable(title: string, status: string, rules: DiagnosticRuleInfo[] | undefined) {
     if (!rules || rules.length === 0) return;
     const { t } = this;
     console.log(chalk.green(title + '\r'));
@@ -148,7 +147,7 @@ export class CliOutput {
         ' / ' +
         chalk.whiteBright(t('cli.ruleExecution.headers.identifier')),
     );
-    [...rules].sort(byId).forEach((rule) => console.log(`${status}\t${rule.area}${separator}${rule.id}`));
+    [...rules].sort(byId).forEach((rule) => console.log(`${status}\t${rule.area} / ${rule.id}`));
   }
 
   ruleResults(results: RapLPCustomSpectralDiagnostic[]) {
