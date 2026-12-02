@@ -30,6 +30,9 @@
       "rejectedTitle": "<<<Executed and not approved rules - RAP-LP>>>",
       "notApplicableTitle": "<<<Not applicable rules - RAP-LP>>>",
       "resultTitle": "<<Rule results RAP-LP>>",
+      "summaryTitle": "<<<Summary - RAP-LP>>>",
+      "summaryConformance": "Rule conformance: {{conformance}}% ({{passed}} of {{executed}} executed rules met)",
+      "verboseHint": "Run with --verbose to see all rules and detailed rule results.",
       "headers": {
         "status": "STATUS",
         "area": "AREA",
@@ -46,12 +49,12 @@
         "designRule": "design rule"
       }
     },
-    "diagnosticOutput": "Writing diagnostic information from RAP-LP to {{filePath}}",
-    "validationOutput": "Writing inspection/validation information from RAP-LP to {{filePath}}",
+    "diagnosticOutput": "Diagnostics: {{filePath}}",
+    "validationOutput": "Validation log: {{filePath}}",
     "excelReport": {
-      "fileLocked": "The conformance report {{lockedFilePath}} is locked (open in Excel?), writing to {{outputFilePath}} instead",
-      "updating": "Updating conformance report {{filePath}}, comments and other changes are preserved",
-      "writing": "Writing conformance report in Excel format from RAP-LP to {{filePath}}",
+      "fileLocked": "The conformance report {{lockedFilePath}} is locked (open in Excel?), saved to a new file instead",
+      "updating": "Conformance report (updated, comments preserved): {{filePath}}",
+      "writing": "Conformance report: {{filePath}}",
       "unknownFileProfileVersion": "Could not determine which version of the REST API profile the conformance report refers to, RAP-LP uses version {{templateVersion}}",
       "unknownVersion": "unknown",
       "profileVersionMismatch": "The conformance report refers to version {{fileVersion}} of the REST API profile but RAP-LP uses version {{templateVersion}}, rules may be missing or have changed",
@@ -60,10 +63,16 @@
       "resolvedInProgress": "Status \"Pågående\" (in progress) replaced with OK for rules that now validate OK: {{rules}}",
       "writeFailed": "Failed to write conformance report in Excel format: {{message}}"
     },
+    "files": {
+      "label": "Saved files"
+    },
     "criteria": {
-      "failOnErrorNotMet": "Criterion --failOnError not met. Unmet MUST (SKALL) requirements: {{rules}}",
-      "failOnWarningNotMet": "Criterion --failOnWarning not met. Unmet MUST (SKALL) or SHOULD (BÖR) requirements: {{rules}}",
-      "minConformanceNotMet": "Criterion --minConformance not met. Rule conformance is {{conformance}}% ({{passed}} of {{executed}} rules met), but at least {{threshold}}% is required."
+      "requirementsLabel": "Criteria",
+      "requirement": {
+        "minConformance": "Rule conformance at least {{threshold}}% (--minConformance)",
+        "failOnError": "All MUST (SKALL) requirements met (--failOnError)",
+        "failOnWarning": "All MUST (SKALL) and SHOULD (BÖR) requirements met (--failOnWarning)"
+      }
     },
     "help": {
       "options": "Options:",
@@ -73,18 +82,19 @@
       "file": "[cli mode] Path to the YAML file",
       "categories": "[cli mode] Rule categories separated by commas.",
       "availableCategories": "Available categories:",
-      "logError": "Path to a RAP-LP error log file. If omitted, errors are written to stdout.",
+      "logError": "Path to a RAP-LP error log file. The rule results are also shown in the terminal with --verbose.",
       "append": "Append error log information to an existing log file when specified.",
       "logDiagnostic": "Path to RAP-LP diagnostic information. If specified, diagnostic information is written to the file as JSON.",
-      "dex": "Path to RAP-LP diagnostic information. If specified, diagnostic information is written to the file as Excel.",
+      "dex": "Path to the conformance report in Excel format.",
       "enableUrlValidation": "[api-mode] Enable validation of files by URL.",
       "urlValidationConfigFile": "[api-mode] Path to the URL validation configuration file. Falls back to ./urlValidationConfig.cjs",
       "strict": "Enable strict validation of semantics and structure.",
-      "allowExternalRefs": "Allow external $ref references (local files and https). CLI mode only.",
+      "allowExternalRefs": "[cli mode] Allow external $ref references (local files and https).",
       "lang": "Language for CLI output (sv or en)",
       "failOnError": "[cli mode] Exit with code 22 if any MUST (SKALL) requirement is not met.",
       "failOnWarning": "[cli mode] Exit with code 22 if any MUST (SKALL) or SHOULD (BÖR) requirement is not met.",
-      "minConformance": "[cli mode] Exit with code 22 if the rule conformance (1-100%) is below the given value. Not applicable rules are excluded."
+      "minConformance": "[cli mode] Exit with code 22 if the rule conformance (1-100%) is below the given value. Not applicable rules are excluded.",
+      "verbose": "[cli mode] Also show approved and not applicable rules and detailed rule results. Without the flag, rules that are not approved, the summary and any criteria are shown."
     }
   },
   "api": {
