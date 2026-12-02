@@ -7,7 +7,7 @@ import type { TFunction } from 'i18next';
 import { Issue } from './Issue.js';
 import { RapLPCustomSpectralDiagnostic } from './RapLPCustomSpectralDiagnostic.js';
 import { DiagnosticRuleInfo, DiagnosticRuleinfoSet } from './RapLPDiagnostic.js';
-import { ExcelReportProcessor } from './excelReportProcessor.js';
+import { ExcelReportProcessor } from '../report/excelReportProcessor.js';
 import { SpecParseError } from './RapLPSpecParseError.js';
 import { calculateConformance, RuleOutcome, UnmetCriterion } from './exitCriteria.js';
 

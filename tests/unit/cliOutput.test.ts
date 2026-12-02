@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { format } from 'node:util';
 import { translator } from '../../src/i18n.js';
 import { CliOutput, type SummaryInput } from '../../src/util/cliOutput.js';
-import type { ExcelReportProcessor } from '../../src/util/excelReportProcessor.js';
+import type { ExcelReportProcessor } from '../../src/report/excelReportProcessor.js';
 import type { DiagnosticRuleinfoSet } from '../../src/util/RapLPDiagnostic.js';
 import type { RapLPCustomSpectralDiagnostic } from '../../src/util/RapLPCustomSpectralDiagnostic.js';
 import type { UnmetCriterion } from '../../src/util/exitCriteria.js';
