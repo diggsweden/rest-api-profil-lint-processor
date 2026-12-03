@@ -77,7 +77,7 @@
     "junit": {
       "notApplicable": "Rule was not applicable",
       "ruleNotOk": "Rulestatus not OK.",
-      "unkownRulestatus": "Unknown rule status for",
+      "unknownRulestatus": "Unknown rule status for",
       "compliance": "RAP-LP - compliance:",
       "notCalculable": "Not calculable",
       "output": "JUnit report written to {{filePath}}",
