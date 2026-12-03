@@ -9,7 +9,7 @@ import { Document as SpectralDocument } from '@stoplight/spectral-core';
 import type { TFunction } from 'i18next';
 import { importAndCreateRuleInstances } from './util/ruleUtil.js';
 import { RapLPCustomSpectral } from './util/RapLPCustomSpectral.js';
-import { RapLPDiagnostic } from './util/RapLPDiagnostic.js';
+import { DiagnosticReport, RapLPDiagnostic } from './util/RapLPDiagnostic.js';
 import { AggregateError } from './util/RapLPCustomErrorInfo.js';
 import { ExcelReportProcessor } from './util/excelReportProcessor.js';
 import { parseApiSpecInput, detectSpecFormatPreference, ParseResult } from './util/validateUtil.js';
@@ -20,7 +20,6 @@ import { resolveLocale, translator } from './i18n.js';
 import { ExitCode } from './util/exitCodes.js';
 import { findUnmetCriteria, RuleOutcome } from './util/exitCriteria.js';
 import { CliOutput, CriterionFlag } from './util/cliOutput.js';
-import { RapLPCustomSpectralDiagnostic } from './util/RapLPCustomSpectralDiagnostic.js';
 import { junitReportProcessor } from './report/junitReportProcessor.js';
 
 declare var AggregateError: {
@@ -178,6 +177,11 @@ async function runAndReport(
     await writeLogFile(argv.logError, timestamp, result, argv.append);
   }
 
+  const junitReport =
+    argv.junit != null
+      ? await writeJunitReport(argv.junit, argv.file ?? '', diagnosticReports, context, output, t)
+      : undefined;
+  
   const outcome: RuleOutcome = {
     passed: info.executedUniqueRules?.length ?? 0,
     failed: info.executedUniqueRulesWithError?.length ?? 0,
@@ -190,7 +194,7 @@ async function runAndReport(
   output.summary({
     outcome,
     notApplicable: info.notApplicableRules?.length ?? 0,
-    files: { excelReport, logDiagnostic: argv.logDiagnostic, logError: argv.logError },
+    files: { excelReport, junitReport, logDiagnostic: argv.logDiagnostic, logError: argv.logError },
     criteria: activeCriteria(argv),
     unmetCriteria,
     minConformance: argv.minConformance,
@@ -199,23 +203,6 @@ async function runAndReport(
     process.exitCode ??= ExitCode.CriteriaNotMet;
   }
 
-  if (argv.junit) {
-    const junitReport = new junitReportProcessor({
-      outputFilePath: argv.junit,
-      inputFilePath: argv.file ?? '',
-      locale: context.locale,
-    });
-
-    const filePath = argv.junit;
-    try {
-      await junitReport.generateReportDocument(diagnosticReports);
-      output.info(t('cli.junit.output', { filePath: filePath, }));
-    } catch (junitError: any) {
-      logErrorToFile(junitError);
-      output.error(t('cli.junit.writeFailed', { filePath: filePath, message: junitError.message }));
-      process.exitCode = ExitCode.InternalError;
-    }
-  }
 }
 
 function activeCriteria(argv: CliArgs): CriterionFlag[] {
@@ -238,6 +225,27 @@ function writeExcelReport(
   } catch (excelError: any) {
     logErrorToFile(excelError);
     output.error(t('cli.excelReport.writeFailed', { message: excelError.message }));
+    process.exitCode = ExitCode.InternalError;
+    return undefined;
+  }
+}
+
+/** Writes the JUnit report. Returns undefined when it could not be written and the exit code is set. */
+async function writeJunitReport(
+  outputFilePath: string,
+  inputFilePath: string,
+  diagnosticReports: DiagnosticReport[],
+  context: RuleExecutionContext,
+  output: CliOutput,
+  t: TFunction,
+): Promise<string | undefined> {
+  try {
+    const report = new junitReportProcessor({ outputFilePath, inputFilePath, locale: context.locale });
+    await report.generateReportDocument(diagnosticReports);
+    return outputFilePath;
+  } catch (junitError: any) {
+    logErrorToFile(junitError);
+    output.error(t('cli.junit.writeFailed', { filePath: outputFilePath, message: junitError.message }));
     process.exitCode = ExitCode.InternalError;
     return undefined;
   }
