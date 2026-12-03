@@ -81,7 +81,8 @@
       "compliance": "RAP-LP - compliance:",
       "notCalculable": "Not calculable",
       "output": "JUnit report written to {{filePath}}",
-      "writeFailed": "Failed to write JUnit report to {{filePath}}: {{message}}"
+      "writeFailed": "Failed to write JUnit report to {{filePath}}: {{message}}",
+      "strictSuite": "RAP-LP - strict validation"
     },
     "help": {
       "options": "Options:",

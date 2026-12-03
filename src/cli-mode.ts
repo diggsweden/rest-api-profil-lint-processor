@@ -21,6 +21,7 @@ import { ExitCode } from './util/exitCodes.js';
 import { findUnmetCriteria, RuleOutcome } from './util/exitCriteria.js';
 import { CliOutput, CriterionFlag } from './util/cliOutput.js';
 import { junitReportProcessor } from './report/junitReportProcessor.js';
+import { Issue } from './util/Issue.js';
 
 declare var AggregateError: {
   prototype: AggregateError;
@@ -109,8 +110,15 @@ async function parseSpecification(
       context,
     );
     if (parseResult.strictIssues && parseResult.strictIssues.length > 0) {
-      output.strictIssues(parseResult.strictIssues);
+      const { strictIssues } = parseResult;
+      output.strictIssues(strictIssues);
       process.exitCode = ExitCode.SpecValidationFailed;
+      
+      if (argv.junit) {
+        const junitReport = await writeJunitReport(argv.junit, filePath, [], context, output, t, strictIssues);
+        if (junitReport) output.info(`\n${t('cli.junit.output', { filePath: junitReport })}`);
+      }
+
       return undefined;
     }
     return parseResult;
@@ -181,7 +189,7 @@ async function runAndReport(
     argv.junit != null
       ? await writeJunitReport(argv.junit, argv.file ?? '', diagnosticReports, context, output, t)
       : undefined;
-  
+
   const outcome: RuleOutcome = {
     passed: info.executedUniqueRules?.length ?? 0,
     failed: info.executedUniqueRulesWithError?.length ?? 0,
@@ -202,7 +210,6 @@ async function runAndReport(
   if (unmetCriteria.length > 0) {
     process.exitCode ??= ExitCode.CriteriaNotMet;
   }
-
 }
 
 function activeCriteria(argv: CliArgs): CriterionFlag[] {
@@ -238,10 +245,15 @@ async function writeJunitReport(
   context: RuleExecutionContext,
   output: CliOutput,
   t: TFunction,
+  strictIssues: Issue[] = [],
 ): Promise<string | undefined> {
   try {
     const report = new junitReportProcessor({ outputFilePath, inputFilePath, locale: context.locale });
-    await report.generateReportDocument(diagnosticReports);
+    if (strictIssues.length > 0) {
+      await report.generateStrictReport(strictIssues);
+    } else {
+      await report.generateReportDocument(diagnosticReports);
+    }
     return outputFilePath;
   } catch (junitError: any) {
     logErrorToFile(junitError);

@@ -82,7 +82,8 @@
       "compliance": "RAP-LP - Följsamhet:",
       "notCalculable": "Ej beräkningsbar",
       "output": "JUnit-rapport skriven till {{filePath}}",
-      "writeFailed": "Misslyckades att skriva JUnit-rapport till {{filePath}}: {{message}}"
+      "writeFailed": "Misslyckades att skriva JUnit-rapport till {{filePath}}: {{message}}",
+      "strictSuite": "RAP-LP - strikt validering"
     },
     "help": {
       "options": "Alternativ:",

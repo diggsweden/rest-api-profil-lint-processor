@@ -6,6 +6,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { DiagnosticReport } from '../util/RapLPDiagnostic.js';
 import { Locale, translator } from '../i18n.js';
+import type { Issue } from '../util/Issue.js';
 
 type DiagnosticRule = DiagnosticReport['rules'][number];
 
@@ -114,6 +115,47 @@ export class junitReportProcessor {
       `      <failure message="${escapeXml(`${rule.id}: ${t("common.ruleStatus.notOk")}`)}">`,
       escapeXml(details),
       '      </failure>',
+      '    </testcase>',
+    ].join('\n');
+  }
+
+  /** Writes one failed test case per strict validation issue, since the rules were never run. */
+  async generateStrictReport(issues: readonly Issue[]): Promise<void> {
+    const t = translator(this.options.locale);
+    const specPath = getJUnitFilePath(this.options.inputFilePath, process.env.CI_PROJECT_DIR ?? process.cwd());
+    const testCases = issues.map((issue) => this.createStrictTestCase(issue, specPath)).join('\n');
+
+    const xml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<testsuites>',
+      `  <testsuite name="${escapeXml(t("cli.junit.strictSuite"))}" tests="${issues.length}" failures="${issues.length}" errors="0" skipped="0">`,
+      testCases,
+      '  </testsuite>',
+      '</testsuites>',
+      '',
+    ].join('\n');
+
+    await mkdir(path.dirname(this.options.outputFilePath), {
+      recursive: true,
+    });
+
+    await writeFile(this.options.outputFilePath, xml, 'utf8');
+  }
+
+  private createStrictTestCase(issue: Issue, specPath: string | undefined): string {
+    const testCaseAttributes = [`classname="OAS3-STRICT"`, `name="${escapeXml(issue.path)}"`];
+
+    if (specPath !== undefined) {
+      testCaseAttributes.push(`file="${escapeXml(specPath)}"`);
+    }
+
+    if (issue.line) {
+      testCaseAttributes.push(`line="${issue.line}"`);
+    }
+
+    return [
+      `    <testcase ${testCaseAttributes.join(' ')}>`,
+      `      <failure message="${escapeXml(`${issue.type}: ${issue.message}`)}" />`,
       '    </testcase>',
     ].join('\n');
   }
