@@ -73,7 +73,7 @@ export class CliOutput {
   }
 
   /** Lists the written files, with notes about the conformance report directly below it. */
-  private fileList({ excelReport, sarifReport, logDiagnostic, logError }: WrittenFiles) {
+  fileList({ excelReport, sarifReport, logDiagnostic, logError }: WrittenFiles) {
     if (!excelReport && !logDiagnostic && !logError && !sarifReport) return;
     const { t } = this;
     const entry = (message: string) => console.log(`  - ${message}`);

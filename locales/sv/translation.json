@@ -77,7 +77,7 @@
     },
     "sarif": {
       "strictRuleDescription": "OpenAPI 3-valideringsfel: specifikationen följer inte OpenAPI-standarden",
-      "output": "SARIF-rapport skriven till {{filePath}}",
+      "output": "SARIF-rapport: {{filePath}}",
       "writeFailed": "Misslyckades att skriva SARIF-rapport till {{filePath}}: {{message}}",
       "designRuleLink": "Designregel {{id}} i REST API-profilen",
       "invalidArgument": "Ogiltigt värde för --sarif. Ange en sökväg till en fil med filändelsen .sarif eller .json, t.ex. --sarif raplp.sarif",

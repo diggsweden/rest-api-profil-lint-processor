@@ -118,7 +118,7 @@ async function parseSpecification(
       process.exitCode = ExitCode.SpecValidationFailed;
       if (argv.sarif) {
         const sarifReport = await writeSarifReport(argv.sarif, filePath, [], output, t, parseResult.strictIssues);
-        if (sarifReport) output.info(`\n${t('cli.sarif.output', { filePath: sarifReport })}`);
+        output.fileList({ sarifReport });
       }
       return undefined;
     }

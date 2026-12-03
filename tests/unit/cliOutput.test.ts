@@ -145,8 +145,8 @@ describe('CliOutput.summary', () => {
 
     it('lists the SARIF report among saved files', () => {
       sv().summary({ ...base, files: { sarifReport: 'raplp.sarif' } });
-        
-      expect(lines.slice(header.length)).toEqual(['', 'Sparade filer:', '  - SARIF-rapport skriven till raplp.sarif']);
+
+      expect(lines.slice(header.length)).toEqual(['', 'Sparade filer:', '  - SARIF-rapport: raplp.sarif']);
     });
 
     it('visar anmärkningar om avstämningsfilen direkt under den', () => {

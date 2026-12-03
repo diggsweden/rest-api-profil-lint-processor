@@ -41,7 +41,7 @@ const DEFAULT_CONFIG: ExcelTemplateConfig = {
   dataSheetName: 'Kravlista REST API profil',
   ruleColumn: 'B',
   statusColumn: 'E',
-  outputFilePath: path.resolve(process.cwd(), 'Avstaemning_REST_API_profil_generated.xlsx'),
+  outputFilePath: 'Avstaemning_REST_API_profil_generated.xlsx',
 };
 
 const IN_PROGRESS_STATUS = 'Pågående';
