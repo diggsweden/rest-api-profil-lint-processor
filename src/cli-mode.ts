@@ -117,7 +117,8 @@ async function parseSpecification(
       output.strictIssues(parseResult.strictIssues);
       process.exitCode = ExitCode.SpecValidationFailed;
       if (argv.sarif) {
-        await writeSarifReport(argv.sarif, filePath, [], output, t, parseResult.strictIssues);
+        const sarifReport = await writeSarifReport(argv.sarif, filePath, [], output, t, parseResult.strictIssues);
+        if (sarifReport) output.info(`\n${t('cli.sarif.output', { filePath: sarifReport })}`);
       }
       return undefined;
     }
@@ -177,15 +178,15 @@ async function runAndReport(
   }
 
   const excelReport = argv.dex != null ? writeExcelReport(argv.dex, diagnostic, output, t) : undefined;
+  const sarifReport =
+    argv.sarif != null ? await writeSarifReport(argv.sarif, argv.file ?? '', result, output, t) : undefined;
+
   const timestamp = formatTimestamp(new Date());
   if (argv.logDiagnostic) {
     await writeLogFile(argv.logDiagnostic, timestamp, diagnosticReports, false);
   }
   if (argv.logError) {
     await writeLogFile(argv.logError, timestamp, result, argv.append);
-  }
-  if (argv.sarif) {
-    await writeSarifReport(argv.sarif, argv.file ?? '', result, output, t);
   }
 
   const outcome: RuleOutcome = {
@@ -200,7 +201,7 @@ async function runAndReport(
   output.summary({
     outcome,
     notApplicable: info.notApplicableRules?.length ?? 0,
-    files: { excelReport, logDiagnostic: argv.logDiagnostic, logError: argv.logError },
+    files: { excelReport, sarifReport, logDiagnostic: argv.logDiagnostic, logError: argv.logError },
     criteria: activeCriteria(argv),
     unmetCriteria,
     minConformance: argv.minConformance,
@@ -306,15 +307,16 @@ async function writeSarifReport(
   output: CliOutput,
   t: TFunction,
   strictIssues: Issue[] = [],
-): Promise<void> {
+): Promise<string | undefined> {
   try {
     const specUri = path.relative(process.cwd(), specFile).split(path.sep).join('/');
     const sarifLog = buildSarifLog(t, specUri, pkg.version, violations, strictIssues);
     await fs.promises.writeFile(sarifPath, JSON.stringify(sarifLog, null, 2), 'utf8');
-    output.info(t('cli.sarif.output', { filePath: sarifPath }));
+    return sarifPath;
   } catch (sarifError: any) {
     logErrorToFile(sarifError);
     output.error(t('cli.sarif.writeFailed', { filePath: sarifPath, message: sarifError.message }));
     process.exitCode = ExitCode.InternalError;
+    return undefined;
   }
 }

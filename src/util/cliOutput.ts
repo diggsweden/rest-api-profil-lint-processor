@@ -14,6 +14,7 @@ import { calculateConformance, RuleOutcome, UnmetCriterion } from './exitCriteri
 export type WrittenFiles = {
   excelReport?: ExcelReportProcessor;
   logDiagnostic?: string;
+  sarifReport?: string;
   logError?: string;
 };
 
@@ -72,8 +73,8 @@ export class CliOutput {
   }
 
   /** Lists the written files, with notes about the conformance report directly below it. */
-  private fileList({ excelReport, logDiagnostic, logError }: WrittenFiles) {
-    if (!excelReport && !logDiagnostic && !logError) return;
+  private fileList({ excelReport, sarifReport, logDiagnostic, logError }: WrittenFiles) {
+    if (!excelReport && !logDiagnostic && !logError && !sarifReport) return;
     const { t } = this;
     const entry = (message: string) => console.log(`  - ${message}`);
 
@@ -85,6 +86,7 @@ export class CliOutput {
     }
     if (logDiagnostic) entry(t('cli.diagnosticOutput', { filePath: logDiagnostic }));
     if (logError) entry(t('cli.validationOutput', { filePath: logError }));
+    if (sarifReport) entry(t('cli.sarif.output', { filePath: sarifReport }));
   }
 
   private excelReportNotes(report: ExcelReportProcessor) {

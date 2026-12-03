@@ -143,6 +143,12 @@ describe('CliOutput.summary', () => {
       expect(lines).toContain('  - Avstämningsfil (uppdaterad, kommentarer bevaras): r.xlsx');
     });
 
+    it('lists the SARIF report among saved files', () => {
+      sv().summary({ ...base, files: { sarifReport: 'raplp.sarif' } });
+        
+      expect(lines.slice(header.length)).toEqual(['', 'Sparade filer:', '  - SARIF-rapport skriven till raplp.sarif']);
+    });
+
     it('visar anmärkningar om avstämningsfilen direkt under den', () => {
       const report = excelReport({
         isBasedOnExistingFile: true,
