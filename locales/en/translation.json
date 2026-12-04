@@ -78,7 +78,7 @@
       "notApplicable": "Rule was not applicable",
       "ruleNotOk": "Rulestatus not OK.",
       "unknownRulestatus": "Unknown rule status for",
-      "compliance": "RAP-LP - compliance:",
+      "conformance": "RAP-LP - Rule conformance:",
       "notCalculable": "Not calculable",
       "output": "JUnit report: {{filePath}}",
       "writeFailed": "Failed to write JUnit report to {{filePath}}: {{message}}",

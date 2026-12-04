@@ -56,7 +56,7 @@ describe('junitReportProcessor', () => {
     return readFile(outputFilePath, 'utf8');
   }
 
-  it('combines multiple reports and calculates compliance for applicable rules', async () => {
+  it('combines multiple reports and calculates conformance for applicable rules', async () => {
     const xml = await generateXml([
       report(
         rule(),
@@ -73,7 +73,7 @@ describe('junitReportProcessor', () => {
       ),
     ]);
 
-    expect(xml).toContain('Följsamhet: 66.7 %');
+    expect(xml).toContain('Regeluppfyllnadsgrad: 66%');
     expect(xml).toContain('tests="4" failures="1" errors="0" skipped="1"');
     expect(xml.match(/<testcase\b/g)).toHaveLength(4);
     expect(xml).toContain(
@@ -84,10 +84,10 @@ describe('junitReportProcessor', () => {
     expect(xml).toContain('<skipped message="Regeln är inte tillämplig" />');
   });
 
-  it('indicates that compliance cannot be calculated when all rules are N/A', async () => {
+  it('indicates that conformance cannot be calculated when all rules are N/A', async () => {
     const xml = await generateXml([report(rule({ status: 'N/A' }))]);
 
-    expect(xml).toContain('Följsamhet: Ej beräkningsbar');
+    expect(xml).toContain('Regeluppfyllnadsgrad: Ej beräkningsbar');
     expect(xml).toContain('tests="1" failures="0" errors="0" skipped="1"');
   });
 

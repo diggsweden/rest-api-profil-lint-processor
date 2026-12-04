@@ -79,7 +79,7 @@
       "notApplicable": "Regeln är inte tillämplig",
       "ruleNotOk": "Regeln är inte godkänd.",
       "unknownRulestatus": "Okänd regelstatus för",
-      "compliance": "RAP-LP - Följsamhet:",
+      "conformance": "RAP-LP - Regeluppfyllnadsgrad:",
       "notCalculable": "Ej beräkningsbar",
       "output": "JUnit-rapport: {{filePath}}",
       "writeFailed": "Misslyckades att skriva JUnit-rapport till {{filePath}}: {{message}}",

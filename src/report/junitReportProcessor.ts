@@ -7,6 +7,7 @@ import path from 'node:path';
 import type { DiagnosticReport } from '../util/RapLPDiagnostic.js';
 import { Locale, translator } from '../i18n.js';
 import type { Issue } from '../util/Issue.js';
+import { calculateConformance } from '../util/exitCriteria.js';
 
 type DiagnosticRule = DiagnosticReport['rules'][number];
 
@@ -62,9 +63,10 @@ export class junitReportProcessor {
 
     const applicable = passed + failures;
 
-    const compliance = applicable > 0 ? `${((passed / applicable) * 100).toFixed(1)} %` : t('cli.junit.notCalculable');
+    const conformance =
+      applicable > 0 ? `${calculateConformance({ passed, failed: failures })}%` : t('cli.junit.notCalculable');
 
-    const suiteName = `${t("cli.junit.compliance")} ${compliance}`;
+    const suiteName = `${t('cli.junit.conformance')} ${conformance}`;
 
     const testCases = rules.map((rule) => this.createTestCase(rule)).join('\n');
 
