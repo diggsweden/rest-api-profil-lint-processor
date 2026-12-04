@@ -146,6 +146,7 @@ async function main() {
           'minConformance',
           'verbose',
           'allowExternalRefs',
+          'junit',
         ]);
         const hasForbiddenArgs = Object.keys(argv).filter(
           (k) => apiForbiddenArgs.has(k) && Object.prototype.hasOwnProperty.call(argv, k),
