@@ -80,7 +80,7 @@
       "unknownRulestatus": "Unknown rule status for",
       "compliance": "RAP-LP - compliance:",
       "notCalculable": "Not calculable",
-      "output": "JUnit report written to {{filePath}}",
+      "output": "JUnit report: {{filePath}}",
       "writeFailed": "Failed to write JUnit report to {{filePath}}: {{message}}",
       "strictSuite": "RAP-LP - strict validation"
     },

@@ -116,7 +116,7 @@ async function parseSpecification(
       
       if (argv.junit) {
         const junitReport = await writeJunitReport(argv.junit, filePath, [], context, output, t, strictIssues);
-        if (junitReport) output.info(`\n${t('cli.junit.output', { filePath: junitReport })}`);
+        output.fileList({ junitReport });
       }
 
       return undefined;
