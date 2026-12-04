@@ -8,7 +8,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
-import { junitReportProcessor } from '../../src/report/junitReportProcessor.js';
+import { JunitReportProcessor } from '../../src/report/junitReportProcessor.js';
 import type { DiagnosticReport } from '../../src/util/RapLPDiagnostic.js';
 
 type DiagnosticRule = DiagnosticReport['rules'][number];
@@ -26,7 +26,7 @@ function report(...rules: DiagnosticRule[]): DiagnosticReport {
   return { rules } as DiagnosticReport;
 }
 
-describe('junitReportProcessor', () => {
+describe('JunitReportProcessor', () => {
   const repoRoot = process.env.CI_PROJECT_DIR ?? process.cwd();
   const inputFilePath = path.join(repoRoot, 'specs', 'openapi.yaml');
 
@@ -46,7 +46,7 @@ describe('junitReportProcessor', () => {
     reports: readonly DiagnosticReport[],
     specPath = inputFilePath,
   ): Promise<string> {
-    const processor = new junitReportProcessor({
+    const processor = new JunitReportProcessor({
       inputFilePath: specPath,
       outputFilePath,
       locale: "sv",

@@ -42,7 +42,7 @@ function escapeXml(value: string): string {
     .replace(/'/g, '&apos;');
 }
 
-export class junitReportProcessor {
+export class JunitReportProcessor {
   constructor(private readonly options: JUnitReportOptions) {}
 
   async generateReportDocument(reports: readonly DiagnosticReport[]): Promise<void> {

@@ -24,7 +24,7 @@ import { CliOutput, CriterionFlag } from './util/cliOutput.js';
 import { RapLPCustomSpectralDiagnostic } from './util/RapLPCustomSpectralDiagnostic.js';
 import { buildSarifLog } from './report/sarifReportProcessor.js';
 import { Issue } from './util/Issue.js';
-import { junitReportProcessor } from './report/junitReportProcessor.js';
+import { JunitReportProcessor } from './report/junitReportProcessor.js';
 
 declare var AggregateError: {
   prototype: AggregateError;
@@ -258,7 +258,7 @@ async function writeJunitReport(
   strictIssues: Issue[] = [],
 ): Promise<string | undefined> {
   try {
-    const report = new junitReportProcessor({ outputFilePath, inputFilePath, locale: context.locale });
+    const report = new JunitReportProcessor({ outputFilePath, inputFilePath, locale: context.locale });
     if (strictIssues.length > 0) {
       await report.generateStrictReport(strictIssues);
     } else {
