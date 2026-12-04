@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals
 import { format } from 'node:util';
 import { translator } from '../../src/i18n.js';
 import { CliOutput, type SummaryInput } from '../../src/util/cliOutput.js';
-import type { ExcelReportProcessor } from '../../src/util/excelReportProcessor.js';
+import type { ExcelReportProcessor } from '../../src/report/excelReportProcessor.js';
 import type { DiagnosticRuleinfoSet } from '../../src/util/RapLPDiagnostic.js';
 import type { RapLPCustomSpectralDiagnostic } from '../../src/util/RapLPCustomSpectralDiagnostic.js';
 import type { UnmetCriterion } from '../../src/util/exitCriteria.js';
@@ -141,6 +141,12 @@ describe('CliOutput.summary', () => {
       sv().summary({ ...base, files: { excelReport: excelReport({ isBasedOnExistingFile: true }) } });
 
       expect(lines).toContain('  - Avstämningsfil (uppdaterad, kommentarer bevaras): r.xlsx');
+    });
+
+    it('lists the SARIF report among saved files', () => {
+      sv().summary({ ...base, files: { sarifReport: 'raplp.sarif' } });
+
+      expect(lines.slice(header.length)).toEqual(['', 'Sparade filer:', '  - SARIF-rapport: raplp.sarif']);
     });
 
     it('visar anmärkningar om avstämningsfilen direkt under den', () => {

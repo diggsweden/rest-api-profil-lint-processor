@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 
 import * as fs from 'node:fs';
+import path from 'node:path';
 import Parsers from '@stoplight/spectral-parsers';
 import type { IParser } from '@stoplight/spectral-parsers';
 import { Document as SpectralDocument } from '@stoplight/spectral-core';
@@ -11,7 +12,7 @@ import { importAndCreateRuleInstances } from './util/ruleUtil.js';
 import { RapLPCustomSpectral } from './util/RapLPCustomSpectral.js';
 import { DiagnosticReport, RapLPDiagnostic } from './util/RapLPDiagnostic.js';
 import { AggregateError } from './util/RapLPCustomErrorInfo.js';
-import { ExcelReportProcessor } from './util/excelReportProcessor.js';
+import { ExcelReportProcessor } from './report/excelReportProcessor.js';
 import { parseApiSpecInput, detectSpecFormatPreference, ParseResult } from './util/validateUtil.js';
 import { SpecParseError } from './util/RapLPSpecParseError.js';
 import { RuleExecutionContext } from './util/RuleExecutionContext.js';
@@ -20,13 +21,17 @@ import { resolveLocale, translator } from './i18n.js';
 import { ExitCode } from './util/exitCodes.js';
 import { findUnmetCriteria, RuleOutcome } from './util/exitCriteria.js';
 import { CliOutput, CriterionFlag } from './util/cliOutput.js';
-import { junitReportProcessor } from './report/junitReportProcessor.js';
+import { RapLPCustomSpectralDiagnostic } from './util/RapLPCustomSpectralDiagnostic.js';
+import { buildSarifLog } from './report/sarifReportProcessor.js';
 import { Issue } from './util/Issue.js';
+import { junitReportProcessor } from './report/junitReportProcessor.js';
 
 declare var AggregateError: {
   prototype: AggregateError;
   new (errors: any[], message?: string): AggregateError;
 };
+
+const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 export type CliArgs = {
   file?: string;
@@ -35,6 +40,7 @@ export type CliArgs = {
   append: boolean;
   logDiagnostic?: string;
   dex?: string;
+  sarif?: string;
   junit?: string;
   strict?: boolean;
   allowExternalRefs?: boolean;
@@ -113,6 +119,10 @@ async function parseSpecification(
       const { strictIssues } = parseResult;
       output.strictIssues(strictIssues);
       process.exitCode = ExitCode.SpecValidationFailed;
+      if (argv.sarif) {
+        const sarifReport = await writeSarifReport(argv.sarif, filePath, [], output, t, parseResult.strictIssues);
+        output.fileList({ sarifReport });
+      }
       
       if (argv.junit) {
         const junitReport = await writeJunitReport(argv.junit, filePath, [], context, output, t, strictIssues);
@@ -177,6 +187,9 @@ async function runAndReport(
   }
 
   const excelReport = argv.dex != null ? writeExcelReport(argv.dex, diagnostic, output, t) : undefined;
+  const sarifReport =
+    argv.sarif != null ? await writeSarifReport(argv.sarif, argv.file ?? '', result, output, t) : undefined;
+
   const timestamp = formatTimestamp(new Date());
   if (argv.logDiagnostic) {
     await writeLogFile(argv.logDiagnostic, timestamp, diagnosticReports, false);
@@ -202,7 +215,7 @@ async function runAndReport(
   output.summary({
     outcome,
     notApplicable: info.notApplicableRules?.length ?? 0,
-    files: { excelReport, junitReport, logDiagnostic: argv.logDiagnostic, logError: argv.logError },
+    files: { excelReport, sarifReport, junitReport, logDiagnostic: argv.logDiagnostic, logError: argv.logError },
     criteria: activeCriteria(argv),
     unmetCriteria,
     minConformance: argv.minConformance,
@@ -324,5 +337,26 @@ function logErrorToFile(error: any) {
     error.errors.forEach((err: any, index: number) => {
       fs.appendFileSync(ERROR_LOG_FILE, `Cause ${index + 1}: ${err.stack || err}\n`);
     });
+  }
+}
+
+async function writeSarifReport(
+  sarifPath: string,
+  specFile: string,
+  violations: RapLPCustomSpectralDiagnostic[],
+  output: CliOutput,
+  t: TFunction,
+  strictIssues: Issue[] = [],
+): Promise<string | undefined> {
+  try {
+    const specUri = path.relative(process.cwd(), specFile).split(path.sep).join('/');
+    const sarifLog = buildSarifLog(t, specUri, pkg.version, violations, strictIssues);
+    await fs.promises.writeFile(sarifPath, JSON.stringify(sarifLog, null, 2), 'utf8');
+    return sarifPath;
+  } catch (sarifError: any) {
+    logErrorToFile(sarifError);
+    output.error(t('cli.sarif.writeFailed', { filePath: sarifPath, message: sarifError.message }));
+    process.exitCode = ExitCode.InternalError;
+    return undefined;
   }
 }

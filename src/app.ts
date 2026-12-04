@@ -23,6 +23,7 @@ import { getRuleModules } from './util/ruleUtil.js';
 import { resolveLocale, translator } from './i18n.js';
 import { cliLocale } from './cliLocale.js';
 import { ExitCode } from './util/exitCodes.js';
+import { isValidSarifPath } from './report/sarifReportProcessor.js';
 const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 class InvalidArgumentsError extends Error {}
@@ -72,6 +73,10 @@ async function main() {
     })
     .option('dex', {
       describe: t('cli.help.dex'),
+      type: 'string',
+    })
+    .option('sarif', {
+      describe: t('cli.help.sarif'),
       type: 'string',
     })
     .option('junit', {
@@ -133,6 +138,16 @@ async function main() {
         ) {
           throw new Error(t('cli.invalidMinConformance'));
         }
+
+        if (argv.sarif !== undefined) {
+          if (typeof argv.sarif !== 'string' || !isValidSarifPath(argv.sarif)) {
+            throw new Error(t('cli.sarif.invalidArgument'));
+          }
+          if (argv.allowExternalRefs) {
+            throw new Error(t('cli.sarif.externalRefsNotSupported'));
+          }
+        }
+        
         return true;
       }
 
@@ -145,6 +160,7 @@ async function main() {
           'failOnWarning',
           'minConformance',
           'verbose',
+          'sarif',
           'allowExternalRefs',
           'junit',
         ]);
