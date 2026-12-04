@@ -119,16 +119,13 @@ async function parseSpecification(
       const { strictIssues } = parseResult;
       output.strictIssues(strictIssues);
       process.exitCode = ExitCode.SpecValidationFailed;
-      if (argv.sarif) {
-        const sarifReport = await writeSarifReport(argv.sarif, filePath, [], output, t, parseResult.strictIssues);
-        output.fileList({ sarifReport });
-      }
-      
-      if (argv.junit) {
-        const junitReport = await writeJunitReport(argv.junit, filePath, [], context, output, t, strictIssues);
-        output.fileList({ junitReport });
-      }
-
+      const sarifReport = argv.sarif
+        ? await writeSarifReport(argv.sarif, filePath, [], output, t, strictIssues)
+        : undefined;
+      const junitReport = argv.junit
+        ? await writeJunitReport(argv.junit, filePath, [], context, output, t, strictIssues)
+        : undefined;
+      output.fileList({ sarifReport, junitReport });
       return undefined;
     }
     return parseResult;
