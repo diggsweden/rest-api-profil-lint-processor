@@ -417,6 +417,7 @@ RAP-LP erbjuder stöd för att logga fel, exportera diagnostiseringsinformation 
 | `-d, --logDiagnostic` | Sökväg till fil för diagnostiseringsinformation från RAP-LP i JSON-format.                          | string  | –        | Nej          |
 | `--dex`               | Sökväg till avstämningsfil i Excel-format.                                                          | string  | –        | Nej          |
 | `--sarif`             | Sökväg till fil för regelutfall från RAP-LP i SARIF-format (`.sarif` eller `.json`).                | string  | –        | Nej          |
+| `--junit`             | Sökväg till fil för regelutfall från RAP-LP i Junit xml-format.                                     | string  | –        | Nej          |
 
 </details>
 <br>
@@ -469,6 +470,19 @@ raplp -f openapi.yaml --dex
 
 ```bash
 raplp -f openapi.yaml --dex <PATH>
+```
+
+</details>
+
+<br>
+<details>
+<summary><strong>Validering som genererar JUnit xml rapport med gräns för följsamhet</strong></summary>
+För att spara information om regelutfall från diagnostiseringen till en JUnit xml-fil, lägg till `--junit`.
+
+<br>
+
+```bash
+raplp -f openapi.yaml --junit reports/raplp.xml
 ```
 
 </details>
@@ -536,11 +550,13 @@ flowchart TD
     J -->|Diagnostik JSON| M["-d <fil>"]
     J -->|Excelrapport| N["--dex"]
     J -->|SARIF| O["--sarif <fil>"]
+    J -->|JUNIT| P["--junit <fil>"]
 
     L --> K
     M --> K
     N --> K
     O --> K
+    P --> K
 ```
 
 ---

@@ -79,6 +79,11 @@ async function main() {
       describe: t('cli.help.sarif'),
       type: 'string',
     })
+    .option('junit', {
+      type: 'string',
+      description: t('cli.help.junit'),
+      requiresArg: true,
+    })
     .option('enableUrlValidation', {
       type: 'boolean',
       describe: t('cli.help.enableUrlValidation'),
@@ -157,6 +162,7 @@ async function main() {
           'verbose',
           'sarif',
           'allowExternalRefs',
+          'junit',
         ]);
         const hasForbiddenArgs = Object.keys(argv).filter(
           (k) => apiForbiddenArgs.has(k) && Object.prototype.hasOwnProperty.call(argv, k),

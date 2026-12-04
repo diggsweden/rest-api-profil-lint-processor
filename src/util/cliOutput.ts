@@ -16,6 +16,7 @@ export type WrittenFiles = {
   logDiagnostic?: string;
   sarifReport?: string;
   logError?: string;
+  junitReport?: string;
 };
 
 export type CriterionFlag = 'failOnError' | 'failOnWarning' | 'minConformance';
@@ -73,8 +74,8 @@ export class CliOutput {
   }
 
   /** Lists the written files, with notes about the conformance report directly below it. */
-  fileList({ excelReport, sarifReport, logDiagnostic, logError }: WrittenFiles) {
-    if (!excelReport && !logDiagnostic && !logError && !sarifReport) return;
+  fileList({ excelReport, sarifReport, logDiagnostic, logError, junitReport }: WrittenFiles) {
+    if (!excelReport && !logDiagnostic && !logError && !sarifReport && !junitReport) return;
     const { t } = this;
     const entry = (message: string) => console.log(`  - ${message}`);
 
@@ -87,6 +88,7 @@ export class CliOutput {
     if (logDiagnostic) entry(t('cli.diagnosticOutput', { filePath: logDiagnostic }));
     if (logError) entry(t('cli.validationOutput', { filePath: logError }));
     if (sarifReport) entry(t('cli.sarif.output', { filePath: sarifReport }));
+    if (junitReport) entry(t('cli.junit.output', { filePath: junitReport }));
   }
 
   private excelReportNotes(report: ExcelReportProcessor) {

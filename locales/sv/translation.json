@@ -83,6 +83,16 @@
       "invalidArgument": "Ogiltigt värde för --sarif. Ange en sökväg till en fil med filändelsen .sarif eller .json, t.ex. --sarif raplp.sarif",
       "externalRefsNotSupported": "--sarif kan inte kombineras med --allowExternalRefs."
     },
+    "junit": {
+      "notApplicable": "Regeln är inte tillämplig",
+      "ruleNotOk": "Regeln är inte godkänd.",
+      "unknownRulestatus": "Okänd regelstatus för",
+      "conformance": "RAP-LP - Regeluppfyllnadsgrad:",
+      "notCalculable": "Ej beräkningsbar",
+      "output": "JUnit-rapport: {{filePath}}",
+      "writeFailed": "Misslyckades att skriva JUnit-rapport till {{filePath}}: {{message}}",
+      "strictSuite": "RAP-LP - strikt validering"
+    },
     "help": {
       "options": "Alternativ:",
       "showHelp": "Visa hjälp",
@@ -96,6 +106,7 @@
       "logDiagnostic": "Sökväg till diagnostiseringsinformation från RAP-LP. Om den anges skrivs diagnostiseringsinformationen till filen i JSON-format.",
       "dex": "Sökväg till avstämningsfil i Excel-format.",
       "sarif": "Sökväg till SARIF-rapport från RAP-LP (.sarif eller .json). Om den anges skrivs regelutfallen till filen i SARIF-format.",
+      "junit": "Skriv valideringsresultatet som en JUnit XML-rapport",
       "enableUrlValidation": "[api-mode] Möjliggör validering av filer via URL.",
       "urlValidationConfigFile": "[api-mode] Sökväg till konfigurationsfil för URL-validering. Faller tillbaka på ./urlValidationConfig.cjs",
       "strict": "Aktivera strict mode för validering av semantik och struktur.",

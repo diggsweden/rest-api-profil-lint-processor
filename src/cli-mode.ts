@@ -10,7 +10,7 @@ import { Document as SpectralDocument } from '@stoplight/spectral-core';
 import type { TFunction } from 'i18next';
 import { importAndCreateRuleInstances } from './util/ruleUtil.js';
 import { RapLPCustomSpectral } from './util/RapLPCustomSpectral.js';
-import { RapLPDiagnostic } from './util/RapLPDiagnostic.js';
+import { DiagnosticReport, RapLPDiagnostic } from './util/RapLPDiagnostic.js';
 import { AggregateError } from './util/RapLPCustomErrorInfo.js';
 import { ExcelReportProcessor } from './report/excelReportProcessor.js';
 import { parseApiSpecInput, detectSpecFormatPreference, ParseResult } from './util/validateUtil.js';
@@ -24,6 +24,7 @@ import { CliOutput, CriterionFlag } from './util/cliOutput.js';
 import { RapLPCustomSpectralDiagnostic } from './util/RapLPCustomSpectralDiagnostic.js';
 import { buildSarifLog } from './report/sarifReportProcessor.js';
 import { Issue } from './util/Issue.js';
+import { JunitReportProcessor } from './report/junitReportProcessor.js';
 
 declare var AggregateError: {
   prototype: AggregateError;
@@ -40,6 +41,7 @@ export type CliArgs = {
   logDiagnostic?: string;
   dex?: string;
   sarif?: string;
+  junit?: string;
   strict?: boolean;
   allowExternalRefs?: boolean;
   lang?: string;
@@ -114,12 +116,16 @@ async function parseSpecification(
       context,
     );
     if (parseResult.strictIssues && parseResult.strictIssues.length > 0) {
-      output.strictIssues(parseResult.strictIssues);
+      const { strictIssues } = parseResult;
+      output.strictIssues(strictIssues);
       process.exitCode = ExitCode.SpecValidationFailed;
-      if (argv.sarif) {
-        const sarifReport = await writeSarifReport(argv.sarif, filePath, [], output, t, parseResult.strictIssues);
-        output.fileList({ sarifReport });
-      }
+      const sarifReport = argv.sarif
+        ? await writeSarifReport(argv.sarif, filePath, [], output, t, strictIssues)
+        : undefined;
+      const junitReport = argv.junit
+        ? await writeJunitReport(argv.junit, filePath, [], context, output, t, strictIssues)
+        : undefined;
+      output.fileList({ sarifReport, junitReport });
       return undefined;
     }
     return parseResult;
@@ -189,6 +195,11 @@ async function runAndReport(
     await writeLogFile(argv.logError, timestamp, result, argv.append);
   }
 
+  const junitReport =
+    argv.junit != null
+      ? await writeJunitReport(argv.junit, argv.file ?? '', diagnosticReports, context, output, t)
+      : undefined;
+
   const outcome: RuleOutcome = {
     passed: info.executedUniqueRules?.length ?? 0,
     failed: info.executedUniqueRulesWithError?.length ?? 0,
@@ -201,7 +212,7 @@ async function runAndReport(
   output.summary({
     outcome,
     notApplicable: info.notApplicableRules?.length ?? 0,
-    files: { excelReport, sarifReport, logDiagnostic: argv.logDiagnostic, logError: argv.logError },
+    files: { excelReport, sarifReport, junitReport, logDiagnostic: argv.logDiagnostic, logError: argv.logError },
     criteria: activeCriteria(argv),
     unmetCriteria,
     minConformance: argv.minConformance,
@@ -231,6 +242,32 @@ function writeExcelReport(
   } catch (excelError: any) {
     logErrorToFile(excelError);
     output.error(t('cli.excelReport.writeFailed', { message: excelError.message }));
+    process.exitCode = ExitCode.InternalError;
+    return undefined;
+  }
+}
+
+/** Writes the JUnit report. Returns undefined when it could not be written and the exit code is set. */
+async function writeJunitReport(
+  outputFilePath: string,
+  inputFilePath: string,
+  diagnosticReports: DiagnosticReport[],
+  context: RuleExecutionContext,
+  output: CliOutput,
+  t: TFunction,
+  strictIssues: Issue[] = [],
+): Promise<string | undefined> {
+  try {
+    const report = new JunitReportProcessor({ outputFilePath, inputFilePath, locale: context.locale });
+    if (strictIssues.length > 0) {
+      await report.generateStrictReport(strictIssues);
+    } else {
+      await report.generateReportDocument(diagnosticReports);
+    }
+    return outputFilePath;
+  } catch (junitError: any) {
+    logErrorToFile(junitError);
+    output.error(t('cli.junit.writeFailed', { filePath: outputFilePath, message: junitError.message }));
     process.exitCode = ExitCode.InternalError;
     return undefined;
   }
