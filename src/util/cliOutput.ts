@@ -7,13 +7,14 @@ import type { TFunction } from 'i18next';
 import { Issue } from './Issue.js';
 import { RapLPCustomSpectralDiagnostic } from './RapLPCustomSpectralDiagnostic.js';
 import { DiagnosticRuleInfo, DiagnosticRuleinfoSet } from './RapLPDiagnostic.js';
-import { ExcelReportProcessor } from './excelReportProcessor.js';
+import { ExcelReportProcessor } from '../report/excelReportProcessor.js';
 import { SpecParseError } from './RapLPSpecParseError.js';
 import { calculateConformance, RuleOutcome, UnmetCriterion } from './exitCriteria.js';
 
 export type WrittenFiles = {
   excelReport?: ExcelReportProcessor;
   logDiagnostic?: string;
+  sarifReport?: string;
   logError?: string;
 };
 
@@ -72,8 +73,8 @@ export class CliOutput {
   }
 
   /** Lists the written files, with notes about the conformance report directly below it. */
-  private fileList({ excelReport, logDiagnostic, logError }: WrittenFiles) {
-    if (!excelReport && !logDiagnostic && !logError) return;
+  fileList({ excelReport, sarifReport, logDiagnostic, logError }: WrittenFiles) {
+    if (!excelReport && !logDiagnostic && !logError && !sarifReport) return;
     const { t } = this;
     const entry = (message: string) => console.log(`  - ${message}`);
 
@@ -85,6 +86,7 @@ export class CliOutput {
     }
     if (logDiagnostic) entry(t('cli.diagnosticOutput', { filePath: logDiagnostic }));
     if (logError) entry(t('cli.validationOutput', { filePath: logError }));
+    if (sarifReport) entry(t('cli.sarif.output', { filePath: sarifReport }));
   }
 
   private excelReportNotes(report: ExcelReportProcessor) {

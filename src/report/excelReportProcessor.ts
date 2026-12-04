@@ -5,7 +5,7 @@
 import AdmZip from 'adm-zip';
 import { XMLBuilder, XMLParser } from 'fast-xml-parser';
 import path from 'path';
-import { RapLPDiagnostic } from './RapLPDiagnostic.js';
+import { RapLPDiagnostic } from '../util/RapLPDiagnostic.js';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 
@@ -41,7 +41,7 @@ const DEFAULT_CONFIG: ExcelTemplateConfig = {
   dataSheetName: 'Kravlista REST API profil',
   ruleColumn: 'B',
   statusColumn: 'E',
-  outputFilePath: path.resolve(process.cwd(), 'Avstaemning_REST_API_profil_generated.xlsx'),
+  outputFilePath: 'Avstaemning_REST_API_profil_generated.xlsx',
 };
 
 const IN_PROGRESS_STATUS = 'Pågående';
