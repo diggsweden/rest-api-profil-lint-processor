@@ -15,6 +15,16 @@
     "apiModeForbiddenArgs": "In API mode, only --enableUrlValidation and --urlValidationConfigFile are allowed.",
     "seeHelp": "Run with --help to see available options.",
     "invalidMinConformance": "--minConformance must be a whole number between 1 and 100.",
+    "optionRequiresValue": {
+      "file": "-f/--file requires a path to the API specification, e.g. -f openapi.yaml",
+      "categories": "-c/--categories requires one or more rule categories, e.g. -c DokRules,SakRules",
+      "logError": "-l/--logError requires a path to the log file, e.g. -l raplp.log",
+      "logDiagnostic": "-d/--logDiagnostic requires a path to the diagnostics file, e.g. -d diagnostics.json",
+      "junit": "--junit requires a path to the report file, e.g. --junit raplp.xml",
+      "urlValidationConfigFile": "--urlValidationConfigFile requires a path to the configuration file, e.g. --urlValidationConfigFile urlValidationConfig.cjs"
+    },
+    "invalidCategories": "Invalid rule category for --categories: {{categories}}. Valid categories: {{validCategories}}.",
+    "appendRequiresLogError": "--append can only be used together with --logError.",
     "strictValidationIssues": "Strict validation reported issues:",
     "parserErrorLogged": "Parser error logged to {{path}}",
     "parserLogWriteFailed": "Failed to write parser error to the log file:",
