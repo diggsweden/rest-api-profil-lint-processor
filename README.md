@@ -327,7 +327,7 @@ Strict validation reported issues:
 | Flagga                  | Beskrivning                                                                                                                                                                                                                                              | Typ     | Standard | Obligatorisk |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------- | ------------ |
 | `-f`,<br>`--file`       | Sökväg till OpenAPI-specifikation (YAML/JSON).                                                                                                                                                                                                           | String  | –        | Ja           |
-| `-c`,<br>`--categories` | Regelkategorier separerade med kommatecken. Tillgängliga: `DokRules, DotRules, ResRules, UfnRules, MogRules, SakRules, SpaRules, AmeRules, ArqRules, FelRules, VerRules, FnsRules, ForRules`.                                                            | String  | –        | Nej          |
+| `-c`,<br>`--categories` | Regelkategorier separerade med kommatecken. Tillgängliga: `DokRules, DotRules, ResRules, UfnRules, MogRules, SakRules, SpaRules, AmeRules, ArqRules, FelRules, VerRules, FnsRules, ForRules`. En okänd kategori ger exitkod `2`.                         | String  | –        | Nej          |
 | `--lang`                | Språk för utskrifter och generella felmeddelanden. Tillgängliga: `sv`, `en`. Regelrelaterade meddelanden förblir på svenska.                                                                                                                             | String  | `sv`     | Nej          |
 | `--failOnError`         | Avsluta med exitkod `22` om något SKALL-krav inte uppfylls.                                                                                                                                                                                              | Boolean | `false`  | Nej          |
 | `--failOnWarning`       | Avsluta med exitkod `22` om något SKALL- eller BÖR-krav inte uppfylls.                                                                                                                                                                                   | Boolean | `false`  | Nej          |
@@ -337,13 +337,13 @@ Strict validation reported issues:
 
 ### Exitkoder i CLI-läge
 
-| Kod  | Beskrivning                                                                                                   |
-| ---- | ------------------------------------------------------------------------------------------------------------- |
-| `0`  | Valideringen genomfördes och eventuella aktiverade kriterier uppfylldes.                                      |
-| `1`  | Oväntat internt fel, till exempel att en resultat- eller loggfil inte kunde skrivas.                          |
-| `2`  | Ogiltiga eller saknade argument, inklusive okända flaggor.                                                    |
-| `21` | Fel i strict- eller sanity-validering, till exempel att specifikationen inte kan läsas eller parsas.          |
-| `22` | Regelresultatet uppfyller inte aktiverade kriterier (`--failOnError`, `--failOnWarning`, `--minConformance`). |
+| Kod  | Beskrivning                                                                                                                                                                 |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `0`  | Valideringen genomfördes och eventuella aktiverade kriterier uppfylldes.                                                                                                    |
+| `1`  | Oväntat internt fel, till exempel att en resultat- eller loggfil inte kunde skrivas.                                                                                        |
+| `2`  | Ogiltiga eller saknade argument, till exempel okända flaggor, en flagga som saknar värde, en okänd regelkategori eller `--append` utan `--logError`. Ingen validering körs. |
+| `21` | Fel i strict- eller sanity-validering, till exempel att specifikationen inte kan läsas eller parsas.                                                                        |
+| `22` | Regelresultatet uppfyller inte aktiverade kriterier (`--failOnError`, `--failOnWarning`, `--minConformance`).                                                               |
 
 Utan kriterieflaggor avslutas en genomförd validering med `0`, även om regler inte uppfylls. Använd en kriterieflagga för att låta exempelvis en CI-pipeline fallera när kraven inte uppfylls:
 
@@ -413,7 +413,7 @@ RAP-LP erbjuder stöd för att logga fel, exportera diagnostiseringsinformation 
 | Flagga                | Beskrivning                                                                                         | Typ     | Standard | Obligatorisk |
 | --------------------- | --------------------------------------------------------------------------------------------------- | ------- | -------- | ------------ |
 | `-l, --logError`      | Sökväg till fil för felloggning från RAP-LP. Regelutfallet visas även i terminalen med `--verbose`. | string  | –        | Nej          |
-| `-a, --append`        | Append—utökar loggen i befintlig felloggningsfil (om `--logError` används).                         | boolean | `false`  | Nej          |
+| `-a, --append`        | Append—utökar loggen i befintlig felloggningsfil. Kräver `--logError`.                              | boolean | `false`  | Nej          |
 | `-d, --logDiagnostic` | Sökväg till fil för diagnostiseringsinformation från RAP-LP i JSON-format.                          | string  | –        | Nej          |
 | `--dex`               | Sökväg till avstämningsfil i Excel-format.                                                          | string  | –        | Nej          |
 | `--sarif`             | Sökväg till fil för regelutfall från RAP-LP i SARIF-format (`.sarif` eller `.json`).                | string  | –        | Nej          |

@@ -15,6 +15,16 @@
     "apiModeForbiddenArgs": "I API-läge är endast --enableUrlValidation och --urlValidationConfigFile tillåtna.",
     "seeHelp": "Kör med --help för att se tillgängliga alternativ.",
     "invalidMinConformance": "--minConformance måste vara ett heltal mellan 1 och 100.",
+    "optionRequiresValue": {
+      "file": "-f/--file kräver en sökväg till API-specifikationen, t.ex. -f openapi.yaml",
+      "categories": "-c/--categories kräver en eller flera regelkategorier, t.ex. -c DokRules,SakRules",
+      "logError": "-l/--logError kräver en sökväg till loggfilen, t.ex. -l raplp.log",
+      "logDiagnostic": "-d/--logDiagnostic kräver en sökväg till diagnostikfilen, t.ex. -d diagnostik.json",
+      "junit": "--junit kräver en sökväg till rapportfilen, t.ex. --junit raplp.xml",
+      "urlValidationConfigFile": "--urlValidationConfigFile kräver en sökväg till konfigurationsfilen, t.ex. --urlValidationConfigFile urlValidationConfig.cjs"
+    },
+    "invalidCategories": "Ogiltig regelkategori för --categories: {{categories}}. Giltiga kategorier: {{validCategories}}.",
+    "appendRequiresLogError": "--append kan bara användas tillsammans med --logError.",
     "strictValidationIssues": "Strict validation rapporterade fel:",
     "parserErrorLogged": "Parserfel loggat till {{path}}",
     "parserLogWriteFailed": "Misslyckades att skriva parserfel till loggfilen:",
