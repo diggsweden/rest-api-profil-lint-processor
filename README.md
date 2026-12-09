@@ -818,7 +818,19 @@ flowchart TD
 
 ### Statistik
 
-RAP-LP kan samla anonym användningsstatistik. Funktionen är **avstängd som standard** och aktiveras med miljövariabeln `RAP_LP_STATISTICS_ENABLED=true` (se [Miljövariabler](#miljövariabler)). När den är avstängd skapas ingen databas, ingen statistik sparas och statistik-endpoints svarar med `enabled: false`.
+RAP-LP har stöd för insamling av statistik om valideringsresultat och användning av verktyget. Statistiken kan användas som underlag för att:
+
+- Följa upp tillämpningen av den nationella REST API-profilen.
+
+- Identifiera återkommande regelavvikelser och förbättringsområden.
+
+- Prioritera insatser inom API-utveckling, kvalitetssäkring och kompetensutveckling.
+
+- Följa upp användning, prestanda och tillförlitlighet i den egna installationen av RAP-LP.
+
+Funktionen är avstängd som standard och aktiveras med miljövariabeln `RAP_LP_STATISTICS_ENABLED=true` (se [Miljövariabler](#miljövariabler)). När funktionen är avstängd skapas ingen databas, ingen statistik sparas och statistik-endpoints svarar med `enabled: false`.
+
+Statistiken lagras i den egna driftmiljön och skickas inte till Digg. Inga API-specifikationer, IP-adresser eller andra direkt identifierande uppgifter om användare eller organisationer sparas inom ramen för statistikinsamlingen.
 
 #### Vad som sparas
 
@@ -844,6 +856,14 @@ Ingen IP-adress, hel `User-Agent`, cookie eller annan unik identifierare för en
 Statistiken sparas som standard i en SQLite-databas (`statistics.db`) i mappen som anges av `RAP_LP_STATISTICS_DATA_DIR`. Mappen, databasen och tabellerna skapas vid uppstart om de ej redan finns.
 
 Om databasen inte kan öppnas vid uppstart loggas en varning och applikationen fortsätter att fungera utan statistik tills den startas om.
+
+#### Informationshantering
+
+Den aktör som aktiverar statistikfunktionen ansvarar för informationshanteringen i den egna driftmiljön.
+
+Vid aktivering bör aktören bedöma informationens skyddsvärde och tillhörande risker samt behovet av åtkomstbegränsningar, lagringstid och gallring. Bedömningen bör även beakta möjligheten att kombinera statistiken med andra informationskällor i driftmiljön.
+
+Aktören ansvarar även för att vid behov informera sina användare om statistikinsamlingen och dess ändamål.
 
 #### Hämta statistik
 
