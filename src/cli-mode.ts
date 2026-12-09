@@ -3,36 +3,35 @@
 // SPDX-License-Identifier: EUPL-1.2
 
 import * as fs from 'node:fs';
-import { join } from 'path';
+import path from 'node:path';
 import Parsers from '@stoplight/spectral-parsers';
-import { Document } from '@stoplight/spectral-core';
-import { importAndCreateRuleInstances, getRuleModules } from './util/ruleUtil.js'; // Import the helper function
-import util from 'util';
+import type { IParser } from '@stoplight/spectral-parsers';
+import { Document as SpectralDocument } from '@stoplight/spectral-core';
+import type { TFunction } from 'i18next';
+import { importAndCreateRuleInstances } from './util/ruleUtil.js';
 import { RapLPCustomSpectral } from './util/RapLPCustomSpectral.js';
 import { DiagnosticReport, RapLPDiagnostic } from './util/RapLPDiagnostic.js';
 import { AggregateError } from './util/RapLPCustomErrorInfo.js';
-import chalk from 'chalk';
-import { ExcelReportProcessor } from './util/excelReportProcessor.js';
-
-import type { IParser } from '@stoplight/spectral-parsers';
-import { Document as SpectralDocument } from '@stoplight/spectral-core';
-import { Issue } from './util/Issue.js';
+import { ExcelReportProcessor } from './report/excelReportProcessor.js';
 import { parseApiSpecInput, detectSpecFormatPreference, ParseResult } from './util/validateUtil.js';
 import { SpecParseError } from './util/RapLPSpecParseError.js';
-import * as path from 'node:path';
 import { RuleExecutionContext } from './util/RuleExecutionContext.js';
-import { parseRuleCategories, resolveRuleCategories } from './rulesets/util/ruleModules.js';
+import { parseRuleCategories, resolveRuleCategories, RuleModuleName } from './rulesets/util/ruleModules.js';
 import { resolveLocale, translator } from './i18n.js';
 import { ExitCode } from './util/exitCodes.js';
-import { findUnmetCriteria } from './util/exitCriteria.js';
+import { findUnmetCriteria, RuleOutcome } from './util/exitCriteria.js';
+import { CliOutput, CriterionFlag } from './util/cliOutput.js';
+import { RapLPCustomSpectralDiagnostic } from './util/RapLPCustomSpectralDiagnostic.js';
+import { buildSarifLog } from './report/sarifReportProcessor.js';
+import { Issue } from './util/Issue.js';
+import { JunitReportProcessor } from './report/junitReportProcessor.js';
 
 declare var AggregateError: {
   prototype: AggregateError;
   new (errors: any[], message?: string): AggregateError;
 };
 
-const writeFileAsync = util.promisify(fs.writeFile);
-const appendFileAsync = util.promisify(fs.appendFile);
+const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
 export type CliArgs = {
   file?: string;
@@ -41,393 +40,320 @@ export type CliArgs = {
   append: boolean;
   logDiagnostic?: string;
   dex?: string;
+  sarif?: string;
+  junit?: string;
   strict?: boolean;
   allowExternalRefs?: boolean;
   lang?: string;
   failOnError?: boolean;
   failOnWarning?: boolean;
   minConformance?: number;
+  verbose?: boolean;
 };
+
+type PreparedRun = {
+  document: SpectralDocument;
+  rules: Awaited<ReturnType<typeof importAndCreateRuleInstances>>;
+};
+
+const ERROR_LOG_FILE = 'rap-lp-error.log';
 
 export async function execCLI<T extends CliArgs>(argv: T) {
   const locale = resolveLocale(argv.lang ?? process.env.RAP_LP_LANG);
   const t = translator(locale);
+  const output = new CliOutput(t);
   try {
-    // Parse command-line arguments using yargs
-    const apiSpecFileName = (argv.file as string) || '';
-    //const ruleCategories = argv.categories ? (argv.categories as string).split(',') : undefined;
-    const ruleCategories = parseRuleCategories(argv.categories as string | undefined);
-    const resolvedCategories = resolveRuleCategories(ruleCategories);
-    const logErrorFilePath = argv.logError as string | undefined;
-    const logDiagnosticFilePath = argv.logDiagnostic as string | undefined;
-    const strict = (argv.strict as boolean) ?? false;
-
+    const categories = resolveRuleCategories(parseRuleCategories(argv.categories));
     const context = new RuleExecutionContext(locale);
 
-    // Schemevalidation and Spectral  Document creation ----------
-    let apiSpecDocument: SpectralDocument;
-    let parseResult: ParseResult;
+    const parseResult = await parseSpecification(argv, context, output, t);
+    if (!parseResult) return;
+
+    let prepared: PreparedRun;
     try {
-      const prefer = detectSpecFormatPreference(apiSpecFileName, undefined, 'auto');
-      parseResult = await parseApiSpecInput(
-        { filePath: apiSpecFileName },
-        {
-          strict: strict,
-          preferJsonError: prefer,
-          // External refs are opt-in and only supported in CLI mode.
-          allowExternalRefs: (argv.allowExternalRefs as boolean) ?? false,
-        },
-        context,
-      );
-
-      // Issue handling ----------
-      if (parseResult.strictIssues && parseResult.strictIssues.length > 0) {
-        console.log(t('cli.strictValidationIssues'));
-        parseResult.strictIssues.forEach((iss: Issue) =>
-          console.log(
-            chalk.yellow(
-              `- ${iss.type} ${t('cli.atLabel')} ${iss.path} : ${iss.message} ${
-                iss.line ? `(${t('cli.lineLabel').toLowerCase()} ${iss.line})` : ''
-              }`,
-            ),
-          ),
-        );
-        process.exitCode = ExitCode.SpecValidationFailed;
-        return;
-      }
-    } catch (err: any) {
-      // Parse handling
-      if (err instanceof SpecParseError) {
-        const formattedDate = new Date().toISOString();
-        const logData = {
-          timeStamp: formattedDate,
-          message: t('cli.parseError'),
-          error: err.toJSON ? err.toJSON() : { message: String(err) },
-        };
-
-        if (logErrorFilePath) {
-          try {
-            let existingLogs: any[] = [];
-            if (argv.append && fs.existsSync(logErrorFilePath)) {
-              const fileContent = await fs.promises.readFile(logErrorFilePath, 'utf8');
-              try {
-                existingLogs = JSON.parse(fileContent);
-                if (!Array.isArray(existingLogs)) existingLogs = [existingLogs];
-              } catch {
-                existingLogs = [];
-              }
-            }
-            existingLogs.push(logData);
-            const updatedContent = JSON.stringify(existingLogs, null, 2);
-            await writeFileAsync(logErrorFilePath, Buffer.from(updatedContent, 'utf8'));
-            console.log(chalk.green(t('cli.parserErrorLogged', { path: logErrorFilePath })));
-          } catch (fileErr: any) {
-            console.log(chalk.red(t('cli.parserLogWriteFailed')), fileErr.message);
-            process.exitCode = ExitCode.InternalError;
-          }
-        } else {
-          // No log file specified - write to stdout
-          console.log(chalk.red(t('cli.parserErrorHeader')));
-          console.log(chalk.red(`${t('cli.errorLabel')}: ${err.message}`));
-          if (err.line || err.column) {
-            console.log(
-              chalk.yellow(`${t('cli.lineLabel')}: ${err.line ?? '-'}, ${t('cli.columnLabel')}: ${err.column ?? '-'}`),
-            );
-          }
-          if (err.snippet && !err.message.includes(err.snippet)) {
-            console.log(chalk.gray('--- snippet ---'));
-            console.log(chalk.gray(err.snippet));
-            console.log(chalk.gray('---------------'));
-          }
-        }
-
-        process.exitCode ??= ExitCode.SpecValidationFailed; // a failed log write above takes precedence
-        return; // terminate main gracefully
-      }
-
-      // Övrigt oväntat fel
-      logErrorToFile(err);
-      console.log(chalk.red(t('cli.parseOrReadError')));
+      prepared = await prepareRun(argv.file ?? '', categories, context, parseResult);
+    } catch (initializingError: any) {
+      logErrorToFile(initializingError);
+      output.error(t('cli.ruleModuleLoadingError'));
       process.exitCode = ExitCode.InternalError;
       return;
     }
 
     try {
-      // Import and create rule instances in RAP-LP
-      const enabledRulesAndCategorys = await importAndCreateRuleInstances(context, resolvedCategories);
-      // Load API specification into a Document object
-      const parser: IParser<any> = (parseResult.format === 'json'
-        ? Parsers.Json
-        : Parsers.Yaml) as unknown as IParser<any>;
-      apiSpecDocument = new SpectralDocument(parseResult.raw, parser, apiSpecFileName);
-      try {
-        /**
-         * CustomSpectral
-         */
-        const customSpectral = new RapLPCustomSpectral(context);
-        customSpectral.setCategorys(enabledRulesAndCategorys.instanceCategoryMap);
-        customSpectral.setRuleset(enabledRulesAndCategorys.rules);
-        const result = await customSpectral.run(apiSpecDocument);
-
-        const customDiagnostic = new RapLPDiagnostic(context);
-        customDiagnostic.processRuleExecutionInformation(
-          result,
-          enabledRulesAndCategorys.rules,
-          enabledRulesAndCategorys.instanceCategoryMap,
-        );
-        const diagnosticReports: DiagnosticReport[] = customDiagnostic.processDiagnosticInformation();
-        if (argv.dex != null) {
-          try {
-            const reportHandler = new ExcelReportProcessor({
-              outputFilePath: argv.dex,
-            });
-            reportHandler.generateReportDocument(customDiagnostic);
-            if (reportHandler.lockedFilePath) {
-              console.log(
-                chalk.yellow(
-                  t('cli.excelReport.fileLocked', {
-                    lockedFilePath: reportHandler.lockedFilePath,
-                    outputFilePath: reportHandler.outputFilePath,
-                  }),
-                ),
-              );
-            } else if (reportHandler.isBasedOnExistingFile) {
-              console.log(chalk.green(t('cli.excelReport.updating', { filePath: reportHandler.outputFilePath })));
-            } else {
-              console.log(chalk.green(t('cli.excelReport.writing', { filePath: reportHandler.outputFilePath })));
-            }
-            if (reportHandler.isBasedOnExistingFile) {
-              const { templateProfileVersion, fileProfileVersion } = reportHandler;
-              if (!fileProfileVersion) {
-                console.log(
-                  chalk.yellow(
-                    t('cli.excelReport.unknownFileProfileVersion', {
-                      templateVersion: templateProfileVersion ?? t('cli.excelReport.unknownVersion'),
-                    }),
-                  ),
-                );
-              } else if (templateProfileVersion && fileProfileVersion !== templateProfileVersion) {
-                console.log(
-                  chalk.yellow(
-                    t('cli.excelReport.profileVersionMismatch', {
-                      fileVersion: fileProfileVersion,
-                      templateVersion: templateProfileVersion,
-                    }),
-                  ),
-                );
-              }
-              if (reportHandler.missingRules.length > 0) {
-                console.log(
-                  chalk.yellow(t('cli.excelReport.missingRules', { rules: reportHandler.missingRules.join(', ') })),
-                );
-              }
-            }
-            if (reportHandler.keptInProgressRules.length > 0) {
-              console.log(
-                chalk.yellow(
-                  t('cli.excelReport.keptInProgress', { rules: reportHandler.keptInProgressRules.join(', ') }),
-                ),
-              );
-            }
-            if (reportHandler.resolvedInProgressRules.length > 0) {
-              console.log(
-                chalk.green(
-                  t('cli.excelReport.resolvedInProgress', { rules: reportHandler.resolvedInProgressRules.join(', ') }),
-                ),
-              );
-            }
-          } catch (excelError: any) {
-            logErrorToFile(excelError);
-            console.log(chalk.red(t('cli.excelReport.writeFailed', { message: excelError.message })));
-            process.exitCode = ExitCode.InternalError;
-          }
-        }
-
-        /**
-         * Chalk impl.
-         * @param allvarlighetsgrad
-         * @returns
-         */
-        // Run Spectral on the API specification and log the result
-        const colorizeSeverity = (allvarlighetsgrad: string) => {
-          switch (allvarlighetsgrad) {
-            case 'ERROR': // Error
-              return chalk.red('Error');
-            case 'WARNING': // Warning
-              return chalk.yellow('Warning');
-            case 'HINT': // Info
-              return chalk.greenBright('Hint');
-            default:
-              return chalk.white('Info');
-          }
-        };
-        const formatLintingResult = (result: any) => {
-          return `\n${t('cli.ruleExecution.details.severity')}: ${colorizeSeverity(result.severity)} \n${t(
-            'cli.ruleExecution.details.id',
-          )}: ${result.id} \n${t('cli.ruleExecution.details.requirement')}: ${result.requirement} \n${t(
-            'cli.ruleExecution.details.area',
-          )}: ${result.area} \n${t('cli.ruleExecution.details.path')}:[${result.path}] \n${t(
-            'cli.ruleExecution.details.range',
-          )}:${JSON.stringify(result.range, null, 2)}\n${t('cli.ruleExecution.details.designRule')}: ${
-            result.helpUrl
-          } `;
-        };
-        //Check specified option from yargs input
-
-        const currentDate = new Date(); //.toISOString(); // Get current date and time in ISO format
-        const formattedDate = `${currentDate.getFullYear()}-${padZero(currentDate.getMonth() + 1)}-${padZero(
-          currentDate.getDate(),
-        )} ${padZero(currentDate.getHours())}:${padZero(currentDate.getMinutes())}:${padZero(
-          currentDate.getSeconds(),
-        )}`;
-
-        function padZero(num: number): string {
-          return num < 10 ? `0${num}` : `${num}`;
-        }
-        if (logDiagnosticFilePath) {
-          let allDiagnosticReports = JSON.stringify(diagnosticReports, null, 2);
-          let logEntry = `${formattedDate}\n${allDiagnosticReports}\n`; // Prepend datestamp to log entry
-          let utf8EncodedContent = Buffer.from(logEntry, 'utf8');
-          //Log to disc
-          await writeFileAsync(logDiagnosticFilePath, utf8EncodedContent);
-          console.log(chalk.green(t('cli.diagnosticOutput', { filePath: logDiagnosticFilePath })));
-        } else {
-          //STDOUT
-          if (
-            customDiagnostic.diagnosticInformation.executedUniqueRules != undefined &&
-            customDiagnostic.diagnosticInformation.executedUniqueRules.length > 0
-          ) {
-            console.log(chalk.green(t('cli.ruleExecution.approvedTitle') + '\r'));
-            console.log(
-              chalk.whiteBright(t('cli.ruleExecution.headers.status')) +
-                '\t' +
-                chalk.whiteBright(t('cli.ruleExecution.headers.area')) +
-                ' / ' +
-                chalk.whiteBright(t('cli.ruleExecution.headers.identifier')),
-            );
-            customDiagnostic.diagnosticInformation.executedUniqueRules
-              .sort((a, b) => a.id.localeCompare(b.id, 'sv'))
-              .forEach((item) => {
-                console.log(chalk.bgGreen(t('common.ruleStatus.ok')) + '\t' + item.area + ' / ' + item.id);
-              });
-          }
-          if (
-            customDiagnostic.diagnosticInformation.executedUniqueRulesWithError != undefined &&
-            customDiagnostic.diagnosticInformation.executedUniqueRulesWithError.length > 0
-          ) {
-            console.log(chalk.green(t('cli.ruleExecution.rejectedTitle') + '\r'));
-            console.log(
-              chalk.whiteBright(t('cli.ruleExecution.headers.status')) +
-                '\t' +
-                chalk.whiteBright(t('cli.ruleExecution.headers.area')) +
-                ' / ' +
-                chalk.whiteBright(t('cli.ruleExecution.headers.identifier')),
-            );
-            customDiagnostic.diagnosticInformation.executedUniqueRulesWithError
-              .sort((a, b) => a.id.localeCompare(b.id, 'sv'))
-              .forEach((item) => {
-                console.log(chalk.bgRed(t('common.ruleStatus.notOk')) + '\t' + item.area + ' / ' + item.id);
-              });
-          }
-          if (
-            customDiagnostic.diagnosticInformation.notApplicableRules != undefined &&
-            customDiagnostic.diagnosticInformation.notApplicableRules.length > 0
-          ) {
-            console.log(chalk.green(t('cli.ruleExecution.notApplicableTitle') + '\r'));
-            console.log(
-              chalk.whiteBright(t('cli.ruleExecution.headers.status')) +
-                '\t' +
-                chalk.whiteBright(t('cli.ruleExecution.headers.area')) +
-                ' / ' +
-                chalk.whiteBright(t('cli.ruleExecution.headers.identifier')),
-            );
-            customDiagnostic.diagnosticInformation.notApplicableRules
-              .sort((a, b) => a.id.localeCompare(b.id, 'sv'))
-              .forEach((item) => {
-                console.log(chalk.bgGrey(t('common.ruleStatus.notApplicable')) + '\t' + item.area + '/' + item.id);
-              });
-          }
-        }
-        if (logErrorFilePath) {
-          let content = JSON.stringify(result, null, 2);
-          let logEntry = `${formattedDate}\n${content}\n`; // Prepend datestamp to log entry
-          let utf8EncodedContent = Buffer.from(logEntry, 'utf8');
-          if (argv.append) {
-            await appendFileAsync(logErrorFilePath, utf8EncodedContent);
-            console.log(chalk.green(t('cli.validationOutput', { filePath: logErrorFilePath })));
-          } else {
-            //Log to disc
-            await writeFileAsync(logErrorFilePath, utf8EncodedContent);
-            console.log(chalk.green(t('cli.validationOutput', { filePath: logErrorFilePath })));
-          }
-        } else {
-          //Verbose error logging goes here with detailed result
-          console.log(chalk.whiteBright(`\n\n${t('cli.ruleExecution.resultTitle')}`));
-          result
-            .sort((a, b) => {
-              const idA = a.id ?? '';
-              const idB = b.id ?? '';
-              return idA.localeCompare(idB, 'sv');
-            })
-            .forEach((item) => {
-              console.log(formatLintingResult(item));
-            });
-        }
-
-        const unmetCriteria = findUnmetCriteria(
-          result,
-          {
-            passed: customDiagnostic.diagnosticInformation.executedUniqueRules?.length ?? 0,
-            failed: customDiagnostic.diagnosticInformation.executedUniqueRulesWithError?.length ?? 0,
-          },
-          {
-            failOnError: argv.failOnError,
-            failOnWarning: argv.failOnWarning,
-            minConformance: argv.minConformance,
-          },
-        );
-        unmetCriteria.forEach((criterion) => {
-          const message =
-            criterion.flag === 'minConformance'
-              ? t('cli.criteria.minConformanceNotMet', {
-                  conformance: criterion.conformance,
-                  threshold: criterion.threshold,
-                  passed: criterion.passed,
-                  executed: criterion.executed,
-                })
-              : t(`cli.criteria.${criterion.flag}NotMet`, { rules: criterion.ruleIds.join(', ') });
-          console.log(chalk.red(message));
-        });
-        if (unmetCriteria.length > 0) {
-          process.exitCode ??= ExitCode.CriteriaNotMet;
-        }
-      } catch (spectralError: any) {
-        logErrorToFile(spectralError); // Log stack
-        console.log(chalk.red(t('cli.ruleClassExecutionError')));
-        process.exitCode = ExitCode.InternalError;
-      }
-    } catch (initializingError: any) {
-      logErrorToFile(initializingError);
-      console.log(chalk.red(t('cli.ruleModuleLoadingError')));
+      await runAndReport(argv, context, prepared, output, t);
+    } catch (spectralError: any) {
+      logErrorToFile(spectralError);
+      output.error(t('cli.ruleClassExecutionError'));
       process.exitCode = ExitCode.InternalError;
     }
   } catch (error: any) {
     logErrorToFile(error);
-    console.log(chalk.red(`${t('cli.unexpectedError')} ${t('cli.inspectLog')}`, error.message));
+    output.error(`${t('cli.unexpectedError')} ${t('cli.inspectLog')}`, error.message);
     process.exitCode = ExitCode.InternalError;
   }
-  function logErrorToFile(error: any) {
-    const errorMessage = `${new Date().toISOString()} - ${error.stack}\n`;
-    fs.appendFileSync('rap-lp-error.log', errorMessage);
-    if (error.errors) {
-      const detailedMessage = `${new Date().toISOString()} - ${JSON.stringify(error.errors, null, 2)}\n`;
-      fs.appendFileSync('rap-lp-error.log', detailedMessage);
+}
+
+/**
+ * Parses and validates the API specification.
+ * @returns The parse result, or undefined when the specification could not be used and the exit code is set.
+ */
+async function parseSpecification(
+  argv: CliArgs,
+  context: RuleExecutionContext,
+  output: CliOutput,
+  t: TFunction,
+): Promise<ParseResult | undefined> {
+  const filePath = argv.file ?? '';
+  try {
+    const parseResult = await parseApiSpecInput(
+      { filePath },
+      {
+        strict: argv.strict ?? false,
+        preferJsonError: detectSpecFormatPreference(filePath, undefined, 'auto'),
+        // External refs are opt-in and only supported in CLI mode.
+        allowExternalRefs: argv.allowExternalRefs ?? false,
+      },
+      context,
+    );
+    if (parseResult.strictIssues && parseResult.strictIssues.length > 0) {
+      const { strictIssues } = parseResult;
+      output.strictIssues(strictIssues);
+      process.exitCode = ExitCode.SpecValidationFailed;
+      const sarifReport = argv.sarif
+        ? await writeSarifReport(argv.sarif, filePath, [], output, t, strictIssues)
+        : undefined;
+      const junitReport = argv.junit
+        ? await writeJunitReport(argv.junit, filePath, [], context, output, t, strictIssues)
+        : undefined;
+      output.fileList({ sarifReport, junitReport });
+      return undefined;
     }
-    if (error instanceof AggregateError) {
-      error.errors.forEach((err: any, index: number) => {
-        const causeMessage = `Cause ${index + 1}: ${err.stack || err}\n`;
-        fs.appendFileSync('rap-lp-error.log', causeMessage);
-      });
+    return parseResult;
+  } catch (err: any) {
+    if (!(err instanceof SpecParseError)) {
+      logErrorToFile(err);
+      output.error(t('cli.parseOrReadError'));
+      process.exitCode = ExitCode.InternalError;
+      return undefined;
     }
+    if (argv.logError) {
+      await writeParseErrorLog(argv.logError, argv.append, err, output, t);
+    } else {
+      output.parseError(err);
+    }
+    process.exitCode ??= ExitCode.SpecValidationFailed; // a failed log write takes precedence
+    return undefined;
+  }
+}
+
+/** Loads the rule modules and creates the Spectral document to run them against. */
+async function prepareRun(
+  filePath: string,
+  categories: RuleModuleName[],
+  context: RuleExecutionContext,
+  parseResult: ParseResult,
+): Promise<PreparedRun> {
+  const rules = await importAndCreateRuleInstances(context, categories);
+  const parser = (parseResult.format === 'json' ? Parsers.Json : Parsers.Yaml) as unknown as IParser<any>;
+  const document = new SpectralDocument(parseResult.raw, parser, filePath);
+  return { document, rules };
+}
+
+/** Runs the rules, writes the requested reports and prints the result. */
+async function runAndReport(
+  argv: CliArgs,
+  context: RuleExecutionContext,
+  { document, rules }: PreparedRun,
+  output: CliOutput,
+  t: TFunction,
+) {
+  const spectral = new RapLPCustomSpectral(context);
+  spectral.setCategorys(rules.instanceCategoryMap);
+  spectral.setRuleset(rules.rules);
+  const result = await spectral.run(document);
+  const diagnostic = new RapLPDiagnostic(context);
+  diagnostic.processRuleExecutionInformation(result, rules.rules, rules.instanceCategoryMap);
+  const diagnosticReports = diagnostic.processDiagnosticInformation();
+  const { diagnosticInformation: info } = diagnostic;
+
+  const printedTables = output.ruleTables(info, argv.verbose ?? false);
+  if (argv.verbose) {
+    output.ruleResults(result);
+  } else {
+    output.verboseHint(printedTables);
+  }
+
+  const excelReport = argv.dex != null ? writeExcelReport(argv.dex, diagnostic, output, t) : undefined;
+  const sarifReport =
+    argv.sarif != null ? await writeSarifReport(argv.sarif, argv.file ?? '', result, output, t) : undefined;
+
+  const timestamp = formatTimestamp(new Date());
+  if (argv.logDiagnostic) {
+    await writeLogFile(argv.logDiagnostic, timestamp, diagnosticReports, false);
+  }
+  if (argv.logError) {
+    await writeLogFile(argv.logError, timestamp, result, argv.append);
+  }
+
+  const junitReport =
+    argv.junit != null
+      ? await writeJunitReport(argv.junit, argv.file ?? '', diagnosticReports, context, output, t)
+      : undefined;
+
+  const outcome: RuleOutcome = {
+    passed: info.executedUniqueRules?.length ?? 0,
+    failed: info.executedUniqueRulesWithError?.length ?? 0,
+  };
+  const unmetCriteria = findUnmetCriteria(result, outcome, {
+    failOnError: argv.failOnError,
+    failOnWarning: argv.failOnWarning,
+    minConformance: argv.minConformance,
+  });
+  output.summary({
+    outcome,
+    notApplicable: info.notApplicableRules?.length ?? 0,
+    files: { excelReport, sarifReport, junitReport, logDiagnostic: argv.logDiagnostic, logError: argv.logError },
+    criteria: activeCriteria(argv),
+    unmetCriteria,
+    minConformance: argv.minConformance,
+  });
+  if (unmetCriteria.length > 0) {
+    process.exitCode ??= ExitCode.CriteriaNotMet;
+  }
+}
+
+function activeCriteria(argv: CliArgs): CriterionFlag[] {
+  return (['failOnError', 'failOnWarning', 'minConformance'] as const).filter((flag) =>
+    flag === 'minConformance' ? argv.minConformance !== undefined : argv[flag],
+  );
+}
+
+/** Writes the conformance report. Returns undefined when it could not be written and the exit code is set. */
+function writeExcelReport(
+  outputFilePath: string,
+  diagnostic: RapLPDiagnostic,
+  output: CliOutput,
+  t: TFunction,
+): ExcelReportProcessor | undefined {
+  try {
+    const report = new ExcelReportProcessor({ outputFilePath });
+    report.generateReportDocument(diagnostic);
+    return report;
+  } catch (excelError: any) {
+    logErrorToFile(excelError);
+    output.error(t('cli.excelReport.writeFailed', { message: excelError.message }));
+    process.exitCode = ExitCode.InternalError;
+    return undefined;
+  }
+}
+
+/** Writes the JUnit report. Returns undefined when it could not be written and the exit code is set. */
+async function writeJunitReport(
+  outputFilePath: string,
+  inputFilePath: string,
+  diagnosticReports: DiagnosticReport[],
+  context: RuleExecutionContext,
+  output: CliOutput,
+  t: TFunction,
+  strictIssues: Issue[] = [],
+): Promise<string | undefined> {
+  try {
+    const report = new JunitReportProcessor({ outputFilePath, inputFilePath, locale: context.locale });
+    if (strictIssues.length > 0) {
+      await report.generateStrictReport(strictIssues);
+    } else {
+      await report.generateReportDocument(diagnosticReports);
+    }
+    return outputFilePath;
+  } catch (junitError: any) {
+    logErrorToFile(junitError);
+    output.error(t('cli.junit.writeFailed', { filePath: outputFilePath, message: junitError.message }));
+    process.exitCode = ExitCode.InternalError;
+    return undefined;
+  }
+}
+
+/** Writes the parse error to the error log as JSON, appended to the existing entries when requested. */
+async function writeParseErrorLog(
+  filePath: string,
+  append: boolean,
+  err: SpecParseError,
+  output: CliOutput,
+  t: TFunction,
+) {
+  const logData = {
+    timeStamp: new Date().toISOString(),
+    message: t('cli.parseError'),
+    error: err.toJSON ? err.toJSON() : { message: String(err) },
+  };
+  try {
+    let existingLogs: any[] = [];
+    if (append && fs.existsSync(filePath)) {
+      try {
+        const parsed = JSON.parse(await fs.promises.readFile(filePath, 'utf8'));
+        existingLogs = Array.isArray(parsed) ? parsed : [parsed];
+      } catch {
+        existingLogs = [];
+      }
+    }
+    existingLogs.push(logData);
+    await fs.promises.writeFile(filePath, JSON.stringify(existingLogs, null, 2), 'utf8');
+    output.info(t('cli.parserErrorLogged', { path: filePath }));
+  } catch (fileErr: any) {
+    output.error(t('cli.parserLogWriteFailed'), fileErr.message);
+    process.exitCode = ExitCode.InternalError;
+  }
+}
+
+/** Writes the content as JSON preceded by a timestamp line. */
+async function writeLogFile(filePath: string, timestamp: string, content: unknown, append: boolean) {
+  const logEntry = `${timestamp}\n${JSON.stringify(content, null, 2)}\n`;
+  if (append) {
+    await fs.promises.appendFile(filePath, logEntry, 'utf8');
+  } else {
+    await fs.promises.writeFile(filePath, logEntry, 'utf8');
+  }
+}
+
+/** Formats the date as YYYY-MM-DD HH:mm:ss in local time. */
+function formatTimestamp(date: Date): string {
+  const pad = (num: number) => String(num).padStart(2, '0');
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
+    `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
+  );
+}
+
+function logErrorToFile(error: any) {
+  const timestamp = new Date().toISOString();
+  fs.appendFileSync(ERROR_LOG_FILE, `${timestamp} - ${error.stack}\n`);
+  if (error.errors) {
+    fs.appendFileSync(ERROR_LOG_FILE, `${timestamp} - ${JSON.stringify(error.errors, null, 2)}\n`);
+  }
+  if (error instanceof AggregateError) {
+    error.errors.forEach((err: any, index: number) => {
+      fs.appendFileSync(ERROR_LOG_FILE, `Cause ${index + 1}: ${err.stack || err}\n`);
+    });
+  }
+}
+
+async function writeSarifReport(
+  sarifPath: string,
+  specFile: string,
+  violations: RapLPCustomSpectralDiagnostic[],
+  output: CliOutput,
+  t: TFunction,
+  strictIssues: Issue[] = [],
+): Promise<string | undefined> {
+  try {
+    const specUri = path.relative(process.cwd(), specFile).split(path.sep).join('/');
+    const sarifLog = buildSarifLog(t, specUri, pkg.version, violations, strictIssues);
+    await fs.promises.writeFile(sarifPath, JSON.stringify(sarifLog, null, 2), 'utf8');
+    return sarifPath;
+  } catch (sarifError: any) {
+    logErrorToFile(sarifError);
+    output.error(t('cli.sarif.writeFailed', { filePath: sarifPath, message: sarifError.message }));
+    process.exitCode = ExitCode.InternalError;
+    return undefined;
   }
 }

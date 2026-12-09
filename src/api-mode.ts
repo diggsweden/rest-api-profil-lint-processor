@@ -8,13 +8,16 @@ import { registerValidationRoutes } from './routes/validate.js';
 import { registerUrlValidationFallbackRoutes, registerUrlValidationRoutes } from './routes/urlValidation.js';
 import { errorHandler } from './util/RapLPBaseApiErrorHandling.js';
 import OpenApiValidator from 'express-openapi-validator';
-import path from 'path';
+import { fileURLToPath } from 'node:url';
 import swaggerUi from 'swagger-ui-express';
 import { registerHealthRoutes } from './routes/health.js';
 import { localeFromAcceptLanguage } from './i18n.js';
 import { StatisticsService } from './statistics/StatisticsService.js';
 import { SqliteStatisticsStore } from './statistics/SqliteStatisticsStore.js';
 import { registerStatisticsRoutes } from './routes/statistics.js';
+
+const API_SPEC_PATH = fileURLToPath(new URL('../rap-lp-openapi.yaml', import.meta.url));
+const PACKAGE_JSON_URL = new URL('../package.json', import.meta.url);
 
 export type ApiArgs = {
   enableUrlValidation?: boolean;
@@ -32,7 +35,7 @@ export async function startServer<T extends ApiArgs>(args: T) {
   let statisticsService: StatisticsService | undefined;
 
   if (StatisticsService.isStatisticsEnabled()) {
-    const pkg = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8'));
+    const pkg = JSON.parse(fs.readFileSync(PACKAGE_JSON_URL, 'utf8'));
     const service = new StatisticsService(new SqliteStatisticsStore(), pkg.version);
     await service.start();
     statisticsService = service;
@@ -62,14 +65,14 @@ export async function startServer<T extends ApiArgs>(args: T) {
       },
     }),
   );
-  app.use('/api/v1/rap-lp-openapi.yaml', express.static(path.join(process.cwd(), 'rap-lp-openapi.yaml')));
+  app.use('/api/v1/rap-lp-openapi.yaml', express.static(API_SPEC_PATH));
 
   registerStatisticsRoutes(app, statisticsService);
 
   // For the case of content upload
   app.use(express.json({ limit: bodyLimit }));
   // Path to your OpenAPI spec
-  const apiSpec = path.join(process.cwd(), 'rap-lp-openapi.yaml');
+  const apiSpec = API_SPEC_PATH;
 
   // Initialize OpenAPI Validator middleware
   app.use(

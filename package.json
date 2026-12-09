@@ -14,7 +14,8 @@
     "README.md",
     "GUIDELINES.md",
     "document/**",
-    "locales/**"
+    "locales/**",
+    "rap-lp-openapi.yaml"
   ],
   "repository": {
     "type": "git",
