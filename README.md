@@ -151,6 +151,8 @@ Beroende på hur man önskar att nyttja verktyget måste det finnas installerade
 > Om du saknar inloggning med GitHub Personal access token (PAT), se [FAQ](#hur-skapar-jag-ett-github-personal-access-token-pat).
 >
 > Notera: Att `<version>` byts ut mot önskad version av verktyget, oftast senaste release tag. För mer information se [versioner](#versioner).
+>
+> Dist-taggen `latest` pekar på den senaste stabila releasen, så `npm install @diggsweden/rest-api-profil-lint-processor` utan version ger den. Ange en uttrycklig version för att låsa en viss release.
 
 ---
 
@@ -925,7 +927,8 @@ Pre-release-versioner är taggade med följande suffix:
 - beta → mer testad, men fortfarande pre-release
 - rc → nära färdigställande, stabil release candidate
 
-Rena testversioner är taggade med `vX.X.X-dev` följt av namnet på den branchen.<br>
+Rena testversioner (snapshots) byggs från en branch och får ingen Git-tagg och ingen release.<br>
+NPM-paketet får versionen `X.X.X-snapshot-<branch>-<commit>` under dist-taggen `release-X.X.X-snapshot-<branch>-<commit>`, och containerimagen får en tagg på formen `X.X.X-<branch>-<branchhash>-<commit>-snapshot`.<br>
 Dessa versioner är byggda för att testa funktionalitet som är under utveckling.
 
 Alla versioner av verktyget hittar du här:
