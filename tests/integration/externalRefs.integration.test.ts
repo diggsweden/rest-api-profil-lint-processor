@@ -126,6 +126,7 @@ describe('Integration: external $refs', () => {
     const { ok, payload } = await run({ filePath: validSpec, strict: true, allowExternalRefs: true });
     expect(ok).toBe(true);
     expect(hasEnoent(strictIssues(payload))).toBe(false);
+    expect(strictIssues(payload)).toEqual([]);
   });
 
   it('reports structural errors inside an external file in strict mode', async () => {
