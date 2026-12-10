@@ -2,6 +2,9 @@
 #
 # SPDX-License-Identifier: CC0-1.0
 name: Pull Request Workflow
+# Forge CI owns the lint and security gate: the checks of nanolinter.toml,
+# which fail the pull request on a finding. The unit and integration tests
+# run in the test job below.
 on:
   pull_request:
     branches:
@@ -13,24 +16,27 @@ permissions:
   contents: read # Best Security practice. Jobs only get read as base, and then permissions are added as needed
 jobs:
   pr-checks:
-    uses: diggsweden/reusable-ci/.github/workflows/pullrequest-orchestrator.yml@617cb32268cb6aefdfa4117b4159d37e3b47d7b3 # v2.8.3
-    secrets: inherit # Pass org-level secrets (NPM token if private packages)
+    name: Quality checks
+    uses: diggsweden/forge-ci/.github/workflows/pullrequest-orchestrator.yml@9ea1e2442619cf55ad54b594a2661a4b80c57582 # v0.96.4
+    secrets:
+      # Optional: uploads lint security findings (SARIF) to Code Scanning.
+      CODE_SCANNING_TOKEN: ${{ secrets.CODE_SCANNING_TOKEN }}
     permissions:
+      actions: read # Download workflow result artifacts
       contents: read # Clone repository and read source code
-      packages: read # Access private NPM packages from GitHub registry
-      security-events: write # Upload ESLint/security findings to GitHub Security tab
     with:
-      reusable-ci-ref: d31c989acd139c3e8754e116496c826af8dbbca0
-      project-type: npm
-      # Use devbase-check linting (replaces megalint, commitlint, licenselint)
-      linters.devbasecheck: true
-      linters.megalint: false
-      linters.commitlint: false
-      linters.licenselint: false
-      linters.publiccodelint: true
+      # Runtime images are pinned to the same Forge CI release.
+      runtime-image: ghcr.io/diggsweden/forge-ci-runtime-base@sha256:a76ffe677601fcd1c9ff5efca146e141b5394ffe33de7d316f5e6fd1a773b23b # v0.96.4
+      # The lint image, pinned by digest: the plan job refuses a tag.
+      nanolinter-image: ghcr.io/itiquette/nanolinter:v0.94.20-javascript-typescript@sha256:adcfc5e410d6ec8e0746518697c462d001d788e8d0525e27f7e66cc5e594de51
+      # Lint findings fail the pull request, as the lint job did before.
+      # Dependency advisories are reported and do not fail it: the scan
+      # covers every dependency, not only the ones a pull request changes.
+      enforce-lint: true
+  # The project's tests. The orchestrator never runs them; require this job
+  # and pr-checks as status checks.
   test:
-    needs: [pr-checks]
-    if: always() # Run tests even if linting fails (get full CI feedback)
+    name: Build and test
     permissions:
       contents: read # Read test files and source code
       packages: read # Fetch test dependencies from registry
