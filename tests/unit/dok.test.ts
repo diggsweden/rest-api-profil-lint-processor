@@ -112,7 +112,23 @@ testRule('Dok07', [
 ]);
 testRule('Dok08', [
   {
-    name: 'giltigt testfall - info.termsOfService finns',
+    name: 'ogiltigt testfall - endast info.termsOfService finns',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+        termsOfService: 'https://example.se/terms',
+      },
+    },
+    errors: [
+      {
+        message: 'Ett API:s servicenivå SKALL finnas tydligt beskriven i dokumentationen.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
+    name: 'ogiltigt testfall - info.termsOfService innehåller SLA i url',
     document: {
       openapi: '3.1.0',
       info: {
@@ -120,7 +136,12 @@ testRule('Dok08', [
         termsOfService: 'https://url-till-servicelevel-agreement.com/api-sla',
       },
     },
-    errors: [],
+    errors: [
+      {
+        message: 'Ett API:s servicenivå SKALL finnas tydligt beskriven i dokumentationen.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
   },
   {
     name: 'giltigt testfall - info.x-sla finns med samtliga tre fält',
@@ -129,7 +150,7 @@ testRule('Dok08', [
       info: {
         version: '1.0',
         'x-sla': {
-          availability: 'test',
+          availability: '99.9%',
           responseTime: 24,
           support: '24/7',
         },
@@ -144,8 +165,28 @@ testRule('Dok08', [
       info: {
         version: '1.0',
         'x-sla': {
-          availability: 'test',
+          availability: '99.9%',
           responseTime: 24,
+        },
+      },
+    },
+    errors: [
+      {
+        message: 'Ett API:s servicenivå SKALL finnas tydligt beskriven i dokumentationen.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
+    name: 'ogiltigt testfall - info.x-sla finns men ett fält är tomt',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+        'x-sla': {
+          availability: '99.9%',
+          responseTime: 24,
+          support: '',
         },
       },
     },
@@ -171,7 +212,63 @@ testRule('Dok08', [
     errors: [],
   },
   {
-    name: 'ogiltigt testfall - externalDocs finns men description saknar "service level agreement"',
+    name: 'giltigt testfall - externalDocs innehåller begreppet SLA',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+      },
+      externalDocs: {
+        description: 'Documentation of the API SLA',
+        url: 'https://example.se/documentation',
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - externalDocs innehåller begreppet servicenivå',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+      },
+      externalDocs: {
+        description: 'Dokumentation av API:ets servicenivå',
+        url: 'https://example.se/documentation',
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - externalDocs innehåller begreppet servicenivåavtal',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+      },
+      externalDocs: {
+        description: 'API:ets servicenivåavtal',
+        url: 'https://example.se/documentation',
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - externalDocs innehåller begreppet Service Level',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+      },
+      externalDocs: {
+        description: 'API Service Level documentation',
+        url: 'https://example.se/documentation',
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'ogiltigt testfall - externalDocs saknar SLA-relaterade begrepp',
     document: {
       openapi: '3.1.0',
       info: {
@@ -180,6 +277,25 @@ testRule('Dok08', [
       externalDocs: {
         description: 'Text som inte innehåller vad den ska',
         url: 'https://sla.se',
+      },
+    },
+    errors: [
+      {
+        message: 'Ett API:s servicenivå SKALL finnas tydligt beskriven i dokumentationen.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
+    name: 'ogiltigt testfall - externalDocs innehåller ordet förslag',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+      },
+      externalDocs: {
+        description: 'Förslag på framtida API-funktionalitet',
+        url: 'https://example.se/documentation',
       },
     },
     errors: [
@@ -209,7 +325,7 @@ testRule('Dok08', [
     ],
   },
   {
-    name: 'ogiltigt testfall - externalDocs finns men ett fält saknas',
+    name: 'ogiltigt testfall - externalDocs finns men url saknas',
     document: {
       openapi: '3.1.0',
       info: {
@@ -225,6 +341,208 @@ testRule('Dok08', [
         severity: DiagnosticSeverity.Error,
       },
     ],
+  },
+  {
+    name: 'ogiltigt testfall - externalDocs finns men description saknas',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+      },
+      externalDocs: {
+        url: 'https://example.se/sla',
+      },
+    },
+    errors: [
+      {
+        message: 'Ett API:s servicenivå SKALL finnas tydligt beskriven i dokumentationen.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
+    name: 'giltigt testfall - info.description innehåller samtliga tre kategorier på svenska',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+        description: `
+          Tillgänglighet: 99,9 % per kalendermånad.
+          Svarstid: maximalt 200 ms.
+          Support: vardagar 08:00-17:00.
+        `,
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - info.description innehåller samtliga tre kategorier på engelska',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+        description: `
+          Availability: 99.9% per calendar month.
+          Response time: maximum 200 ms.
+          Support: business hours.
+        `,
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - info.description innehåller tillgänglighet och svarstid',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+        description: `
+          Tillgänglighet: 99,9 %.
+          Svarstid: maximalt 200 ms.
+        `,
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - info.description innehåller svarstid och support',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+        description: `
+          Svarstid: maximalt 200 ms.
+          Support: vardagar 08:00-17:00.
+        `,
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - info.description innehåller tillgänglighet och support',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+        description: `
+          Tillgänglighet: 99,9 %.
+          Support: vardagar 08:00-17:00.
+        `,
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'ogiltigt testfall - info.description innehåller endast en kategori',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+        description: 'Tillgänglighet: 99,9 %.',
+      },
+    },
+    errors: [
+      {
+        message: 'Ett API:s servicenivå SKALL finnas tydligt beskriven i dokumentationen.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
+    name: 'ogiltigt testfall - info.description innehåller flera begrepp från samma kategori',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+        description: 'Availability och uptime: 99,9 %.',
+      },
+    },
+    errors: [
+      {
+        message: 'Ett API:s servicenivå SKALL finnas tydligt beskriven i dokumentationen.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
+    name: 'ogiltigt testfall - info.description innehåller endast begreppet SLA',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+        description: 'SLA har ännu inte tagits fram.',
+      },
+    },
+    errors: [
+      {
+        message: 'Ett API:s servicenivå SKALL finnas tydligt beskriven i dokumentationen.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
+    name: 'giltigt testfall - info.termsOfService kombineras med info.x-sla',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+        termsOfService: 'https://example.se/terms',
+        'x-sla': {
+          availability: '99.9%',
+          responseTime: 24,
+          support: '24/7',
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - externalDocs och info.termsOfService refererar till samma dokument',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+        termsOfService: 'https://example.se/terms',
+      },
+      externalDocs: {
+        description: 'Användarvillkor och servicenivå',
+        url: 'https://example.se/terms',
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - info.termsOfService kombineras med servicenivå i info.description',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+        termsOfService: 'https://example.se/terms',
+        description: `
+          Tillgänglighet: 99,9 %.
+          Svarstid: maximalt 200 ms.
+          Support: vardagar 08:00-17:00.
+        `,
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - ofullständig info.x-sla men giltig externalDocs',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+        'x-sla': {
+          availability: '99.9%',
+        },
+      },
+      externalDocs: {
+        description: 'Dokumentation av API:ets servicenivå',
+        url: 'https://example.se/documentation',
+      },
+    },
+    errors: [],
   },
   {
     name: 'ogiltigt testfall - SLA saknas helt',
