@@ -41,5 +41,5 @@ platforms:
   - linux
 releaseDate: '2026-12-14'
 softwareType: 'library'
-softwareVersion: '3.0.0'
+softwareVersion: '3.0.1'
 url: 'https://github.com/diggsweden/rest-api-profil-lint-processor.git'
