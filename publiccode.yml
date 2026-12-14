@@ -39,7 +39,7 @@ platforms:
   - windows
   - mac
   - linux
-releaseDate: '2025-05-17'
+releaseDate: '2026-12-14'
 softwareType: 'library'
-softwareVersion: '1.0.0'
+softwareVersion: '3.0.0'
 url: 'https://github.com/diggsweden/rest-api-profil-lint-processor.git'
