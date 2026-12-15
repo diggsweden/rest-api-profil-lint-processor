@@ -170,7 +170,8 @@ export class Fel01 extends BaseRuleset {
         return undefined;
       }
 
-      current = current[segment];
+      const next = current[segment];
+      current = next;
     }
 
     return current;

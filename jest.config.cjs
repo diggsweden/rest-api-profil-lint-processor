@@ -13,6 +13,9 @@ module.exports = {
       {
         useESM: true,
         tsconfig: 'tsconfig.jest.json',
+        diagnostics: {
+          ignoreCodes: [151002], // ignore isolatedModules warning
+        }
       },
     ],
   },

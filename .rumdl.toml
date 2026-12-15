@@ -4,3 +4,7 @@
 [global]
 disable = ["MD013"]
 exclude = [".github-shared", "node_modules", "vendor", "target", "CHANGELOG.md"]
+
+[per-file-ignores]
+"README.md" = ["MD033", "MD036"]
+"GUIDELINES.md" = ["MD036", "MD040"]
