@@ -138,6 +138,24 @@ describe('Integration: external $refs', () => {
     expect(issues.length).toBeGreaterThanOrEqual(1);
   });
 
+  it('names the external file and its line for an issue inside an external file', async () => {
+    // "type: strng" is on line 4 of schemas/broken-pet.yaml, not of the main spec
+    const { payload } = await run({ filePath: brokenSpec, strict: true, allowExternalRefs: true });
+    const issue = strictIssues(payload).find((i) => i.path === 'properties.name.type');
+    expect(issue).toBeDefined();
+    expect(issue.file).toBe(path.join('schemas', 'broken-pet.yaml'));
+    expect(issue.line).toBe(4);
+  });
+
+  it('leaves out the file for an issue in the main spec', async () => {
+    const missingSpec = path.join(tmpDir, 'api-missing.yaml');
+    fs.writeFileSync(missingSpec, specWithRef('./schemas/does-not-exist.yaml'));
+    const { payload } = await run({ filePath: missingSpec, strict: true, allowExternalRefs: true });
+    const issues = strictIssues(payload);
+    expect(hasEnoent(issues)).toBe(true);
+    expect(issues.every((i) => i.file === undefined)).toBe(true);
+  });
+
   it('rejects http refs in the main file even when allowExternalRefs is set', async () => {
     const { ok, payload } = await run({ filePath: httpSpec, strict: true, allowExternalRefs: true });
     expect(ok).toBe(false);
