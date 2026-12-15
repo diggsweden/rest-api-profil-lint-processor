@@ -126,7 +126,7 @@ Regel-ID, regelbeskrivningar, valideringsmeddelanden och innehåll från den nat
 
   - [Licens](#licens)
 
-  - [Underhållare](#underhållare)
+  - [Underhållsansvariga](#Underhållsansvariga)
 
   - [Krediter och referenser](#krediter-och-referenser)
 
@@ -241,7 +241,7 @@ docker run --rm -v $(pwd):/data ghcr.io/diggsweden/rest-api-profil-lint-processo
    npm start -- -f /data/openapi.yaml
    ```
 
-> Notera: Att det kan uppstå problem vid körningar med podman och docker i kombination med [flaggor](#tillgängliga-flaggor) som sparar information till filer. Användarens skrivrättigheter kan göra att filer inte dyker upp som önskat. Filerna kan finnas i containern men dyker inte i den mountade katalogen som specificerats. Se [FAQ](#skrivåtkomst-till-mount-från-container) för mer information.
+> Notera: Att det kan uppstå problem vid körningar med podman och docker i kombination med [flaggor](#flaggor-för-cli-läge) som sparar information till filer. Användarens skrivrättigheter kan göra att filer inte dyker upp som önskat. Filerna kan finnas i containern men dyker inte i den mountade katalogen som specificerats. Se [FAQ](#skrivåtkomst-till-mount-från-container) för mer information.
 
 ---
 
@@ -830,7 +830,7 @@ RAP-LP har stöd för insamling av statistik om valideringsresultat och användn
 
 - Följa upp användning, prestanda och tillförlitlighet i den egna installationen av RAP-LP.
 
-Funktionen är avstängd som standard och aktiveras med miljövariabeln `RAP_LP_STATISTICS_ENABLED=true` (se [Miljövariabler](#miljövariabler)). När funktionen är avstängd skapas ingen databas, ingen statistik sparas och statistik-endpoints svarar med `enabled: false`.
+Funktionen är avstängd som standard och aktiveras med miljövariabeln `RAP_LP_STATISTICS_ENABLED=true` (se [Serverkonfiguration](#serverkonfiguration)). När funktionen är avstängd skapas ingen databas, ingen statistik sparas och statistik-endpoints svarar med `enabled: false`.
 
 Statistiken lagras i den egna driftmiljön och skickas inte till Digg. Inga API-specifikationer, IP-adresser eller andra direkt identifierande uppgifter om användare eller organisationer sparas inom ramen för statistikinsamlingen.
 

@@ -43,7 +43,6 @@ jobs:
       runtime-image-full: ghcr.io/diggsweden/forge-ci-runtime:v0.96.6@sha256:2d8007ffc93604d3ca6443b79fd4a55959dcc8fd090cb5ece85c317db615cf04
       runtime-image-node: ghcr.io/diggsweden/forge-ci-runtime-node-26:v0.96.6@sha256:83a8285b34022077a261331eea59301be35bf76c9cd4f9878b5c7559ba4e3052
       file-pattern: 'CHANGELOG.md package.json package-lock.json'
-
   # Forge CI publishes each version under a dist-tag of its own and never
   # moves a shared one. A plain `npm install` follows `latest`, so a stable
   # release moves it here, as `npm publish` did before. Prereleases (a
