@@ -79,11 +79,16 @@
   "//": [
     "Override transitive dependency due to vulnerability",
     "[GHSA-pppg-cpfq-h7wr] JSONPath Plus Remote Code Execution (RCE) Vulnerability - https://github.com/advisories/GHSA-pppg-cpfq-h7wr",
-    "[GHSA-hw8r-x6gr-5gjp] JSONPath Plus allows Remote Code Execution - https://github.com/advisories/GHSA-hw8r-x6gr-5gjp"
+    "[GHSA-hw8r-x6gr-5gjp] JSONPath Plus allows Remote Code Execution - https://github.com/advisories/GHSA-hw8r-x6gr-5gjp",
+    "glob/minimatch: remove when jest, test-exclude, @rollup/plugin-commonjs and yamljs no longer resolve to glob < 14.0.6 or minimatch 7.0.0 - 11.0.7"
   ],
   "overrides": {
     "@stoplight/spectral-core": {
       "jsonpath-plus": "10.4.0"
+    },
+    "glob": "^14.0.6",
+    "test-exclude": {
+      "minimatch": "^11.0.8"
     }
   },
   "author": "Digg - Agency for Digital Government",
