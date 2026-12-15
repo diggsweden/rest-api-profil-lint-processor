@@ -50,13 +50,11 @@ export class CliOutput {
   strictIssues(issues: Issue[]) {
     const { t } = this;
     console.log(t('cli.strictValidationIssues'));
-    issues.forEach((issue) =>
-      this.warning(
-        `- ${issue.type} ${t('cli.atLabel')} ${issue.path} : ${issue.message} ${
-          issue.line ? `(${t('cli.lineLabel').toLowerCase()} ${issue.line})` : ''
-        }`,
-      ),
-    );
+    issues.forEach((issue) => {
+      const where = issue.file ? `${t('cli.inFileLabel')} ${issue.file} ${t('cli.atLabel')}` : t('cli.atLabel');
+      const line = issue.line ? `(${t('cli.lineLabel').toLowerCase()} ${issue.line})` : '';
+      this.warning(`- ${issue.type} ${where} ${issue.path} : ${issue.message} ${line}`);
+    });
   }
 
   parseError(err: SpecParseError) {
