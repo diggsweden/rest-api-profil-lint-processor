@@ -5,7 +5,8 @@ Denna guide beskriver de viktigaste grunderna för utveckling i detta projekt.
 ## Innehållsförteckning
 
 - [Installation och konfiguration](#installation-och-konfiguration)
-  - [Förutsättningar](#förutsättningar)
+  - [Förutsättningar - Linux](#förutsättningar---linux)
+  - [Förutsättningar - macOS](#förutsättningar---macos)
   - [Installation](#installation)
 - [Utvecklingsflöde](#utvecklingsflöde)
   - [Utveckla](#utveckla)
@@ -274,10 +275,10 @@ podman run --rm -it --entrypoint /bin/sh -v $(pwd):/app/data ghcr.io/diggsweden/
 
 ### Access till registry
 
-Du kan behöva ett Personal Access Token (PAT) för din användare i github för att kunna hämta images från Github Container Registry (GHCR) och Github Packages, se [FAQ i readme](../README.md/#hur-skapar-jag-ett-github-personal-access-token-pat).
+Du kan behöva ett Personal Access Token (PAT) för din användare i github för att kunna hämta images från Github Container Registry (GHCR) och Github Packages, se [FAQ i readme](../README.md#hur-skapar-jag-ett-github-personal-access-token-pat).
 
 ### Skrivåtkomst till mount från container
 
 Vid körningar med podman och docker i kombination med flaggor som sparar information till filer kan det uppstå problem kring skrivrättigheter som gör att filer inte dyker upp som önskat.
 Filerna kan finnas i containern men dyker inte i den mountade katalogen som specificerats.
-Se [FAQ i readme](../README.md/#skrivåtkomst-till-mount-från-container).
+Se [FAQ i readme](../README.md#skrivåtkomst-till-mount-från-container).
