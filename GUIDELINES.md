@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: 2025 Digg - Agency for Digital Government
 SPDX-License-Identifier: CC0-1.0
 -->
 
-# RAP-LP Open API Specification Guidelines Version 2.1.0
+# RAP-LP Open API Specification Guidelines Version 3.0.1
 
 RAP-LP (REST API-profil Lint Processor) är ett verktyg som granskar en OpenAPI-specifikation mot den nationella REST API-profilen. Verktyget identifierar syntaxfel och avvikelser från riktlinjer, vilket gör det enklare att snabbt hitta och rätta till problem.
 
@@ -232,26 +232,71 @@ $
 ```
 
 **Förklaring:**
-Regeln förutsätter att det finns en förekomst av minst ett av objekten `info.termsOfService`, `info.x-sla` eller `externalDocs` med följande strukturer:
+Regeln kontrollerar om dokumentation av API:ets servicenivå kan identifieras i OpenAPI-specifikationen.
 
-- info
-  - termsOfService
-  - x-sla
-    - availability
-    - responseTime
-    - support
+Minst ett av följande alternativ behöver uppfyllas för att den automatiserade kontrollen inte ska rapportera en avvikelse.
 
-- externalDocs
-  - description
-  - url
+**Alternativ 1 – Strukturerad dokumentation av servicenivå**
 
-`externalDocs.description` måste innehålla texten "service level agreement" eller "SLA", och `externalDocs.url` måste vara en giltig URL.
+Objektet `info.x-sla` förekommer med följande underliggande egenskaper, vilka ska innehålla värden:
+
+- availability
+- responseTime
+- support
+
+**Alternativ 2 – Hänvisning till extern dokumentation**
+
+Objektet `externalDocs` förekommer med följande egenskaper:
+
+- description
+- url
+
+Fältet `description` ska innehålla minst ett av följande begrepp, oberoende av versaler och gemener:
+
+- SLA
+- Service Level Agreement
+- Service Level
+- Servicenivå
+- Servicenivåer
+- Servicenivåavtal
+
+Fältet `url` ska innehålla en giltig HTTP- eller HTTPS-URL.
+
+**Alternativ 3 – Dokumentation i API-beskrivningen**
+
+Fältet `info.description` innehåller begrepp från minst två av följande tre kategorier:
+
+- Tillgänglighet: availability, uptime, tillgänglighet
+- Svarstid: response time, latency, svarstid, responstid
+- Support: support, incidenthantering, incident management
+
+**Avgränsning**
+
+Förekomst av `info.termsOfService` är inte i sig tillräcklig för att uppfylla den automatiserade kontrollen av DOK.08.
+
+Om servicenivån finns beskriven i användarvillkoren kan `externalDocs` användas för att hänvisa till samma dokument.
+
+Kontrollen är partiell och baseras på förekomst av strukturerad information eller identifiering av relevanta begrepp i OpenAPI-specifikationen.
+
+RAP-LP hämtar inte innehållet i externa dokument och kan därför inte säkerställa att servicenivån är tydligt beskriven. En manuell bedömning kan behövas för att verifiera kravuppfyllnaden.
 
 **Exempel:**
 
-![Exempelbild på ovan nämnda objekts placering i en OpenAPI Description](images/dok8.png)
+![Exempelbild som visar en del av en OpenAPI-specifikation som följer regel DOK.08 enligt alternativ 1.](images/dok8-1.png)
 
-_Ett av objekten räcker för att uppfylla regeln._
+_Alternativ 1: `info.x-sla` med alla tre egenskaperna ifyllda._
+
+![Exempelbild som visar en del av en OpenAPI-specifikation som följer regel DOK.08 enligt alternativ 2.](images/dok8-2.png)
+
+_Alternativ 2: `externalDocs` där `description` innehåller ett av begreppen och `url` är en giltig URL._
+
+![Exempelbild som visar en del av en OpenAPI-specifikation som följer regel DOK.08 enligt alternativ 3.](images/dok8-3.png)
+
+_Alternativ 3: `info.description` innehåller begrepp från minst två av de tre kategorierna._
+
+![Exempelbild som visar en del av en OpenAPI-specifikation där servicenivån beskrivs i användarvillkoren.](images/dok8-4.png)
+
+_`termsOfService` räcker inte ensamt. Om servicenivån beskrivs i användarvillkoren kan `externalDocs` hänvisa till samma dokument._
 
 ---
 

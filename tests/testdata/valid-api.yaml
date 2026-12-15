@@ -16,6 +16,10 @@ info:
     email: rap-lp@example.com
     url: http://example.com
   termsOfService: http://swagger.io/terms/
+  x-sla:
+    availability: '99.9%'
+    responseTime: '200 ms'
+    support: 'Business hours'
   license:
     name: Apache 2.0
     url: https://www.apache.org/licenses/LICENSE-2.0.html

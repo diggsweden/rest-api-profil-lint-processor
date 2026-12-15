@@ -48,6 +48,9 @@ const STATISTICS_ENABLED = process.env.RAP_LP_STATISTICS_ENABLED === 'true'; // 
 const DOCS_REDIRECT_PATH = '/api/v1/docs';
 const IGNORED_EXTENSIONS = new Set(['.js', '.css', '.yaml', '.png', '.ico', '.svg', '.map']);
 
+// Scraped by platform tooling (probes, Prometheus) and would drown real usage
+const IGNORED_PATH_PREFIXES = ['/health', '/metrics'];
+
 export class StatisticsService {
   private readonly store: StatisticsStore;
   private readonly rapLpVersion: string;
@@ -66,6 +69,8 @@ export class StatisticsService {
     const pathname = req.originalUrl.split('?')[0];
 
     if (pathname === DOCS_REDIRECT_PATH) return false;
+    if (IGNORED_PATH_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) return false;
+
     return !IGNORED_EXTENSIONS.has(path.extname(pathname).toLowerCase());
   }
 

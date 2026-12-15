@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2025 Digg - Agency for Digital Government
+#
+# SPDX-License-Identifier: CC0-1.0
+# Release Snapshot Workflow
+#
+# A development snapshot of a branch: Forge CI's snapshot orchestrator packs
+# the package and builds the container image, and publishes both without a
+# release, a tag or a change to the branch. Both are unsigned and carry no
+# provenance.
+#
+# Triggers:
+# - Manual workflow dispatch, on the branch to snapshot
+#
+# Created artifacts:
+# - NPM package (GitHub Packages), dist-tag release-<its version>:
+#   @diggsweden/rest-api-profil-lint-processor@<version>-snapshot-<branch>-<sha>
+# - Container image: ghcr.io/diggsweden/rest-api-profil-lint-processor,
+#   under a tag ending in -snapshot (never 'latest')
+name: Release Snapshot Workflow
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: snapshot-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  snapshot-release:
+    permissions:
+      actions: read # Read the run's artifacts
+      contents: read # Read code for building
+      packages: write # Push snapshot packages and images
+    uses: diggsweden/forge-ci/.github/workflows/release-snapshot-orchestrator.yml@2e8d94e287335b5cb6c506fd1cdb504dc21ea4f0 # v0.96.6
+    with:
+      branch: ${{ github.ref_name }}
+      # Runtime images are pinned to the same Forge CI release.
+      runtime-image: ghcr.io/diggsweden/forge-ci-runtime-base:v0.96.6@sha256:2ce5cfb7da3ddfc20c7246f63af07e155102eb90c17352061a71e75dd088e397
+      runtime-image-full: ghcr.io/diggsweden/forge-ci-runtime:v0.96.6@sha256:2d8007ffc93604d3ca6443b79fd4a55959dcc8fd090cb5ece85c317db615cf04
+      runtime-image-node: ghcr.io/diggsweden/forge-ci-runtime-node-26:v0.96.6@sha256:83a8285b34022077a261331eea59301be35bf76c9cd4f9878b5c7559ba4e3052
+      package-scope: '@diggsweden'

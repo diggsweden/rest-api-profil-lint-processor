@@ -1,3 +1,4 @@
+
 // SPDX-FileCopyrightText: 2025 Digg - Agency for Digital Government
 //
 // SPDX-License-Identifier: EUPL-1.2
@@ -237,34 +238,66 @@ export class Dok08 extends BaseRuleset {
     {
       function: (targetVal: any, _opts: string, paths: string[]) => {
         const isValidUrl = (url: string): boolean => {
-          const urlPattern = new RegExp('^(https?:\\/\\/)?(www\\.)?([a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,}(\\/\\S*)?$');
-          return urlPattern.test(url);
-        };
+          try {
+            const parsedUrl = new URL(url);
 
+            return ['http:', 'https:'].includes(
+              parsedUrl.protocol,
+            );
+          } catch {
+            return false;
+          }
+        };
         const hasValidSlaFields = (sla: any): boolean => {
           return !!(sla?.availability && sla?.responseTime && sla?.support);
         };
 
         const includesSlaTerm = (description: string): boolean => {
-          const slaTerms = ['service level agreement', 'sla'];
-          return slaTerms.some((term) => description.includes(term));
+          const slaPattern =
+            /(?<![\p{L}\p{N}])(?:sla|service[- ]level(?:[- ]agreement)?|servicenivå(?:er|avtal)?)(?![\p{L}\p{N}])/iu;
+
+          return slaPattern.test(description);
         };
+        const hasServiceLevelDescription = (
+          description: string,
+        ): boolean => {
+        
+          const patterns = [
+            /availability|uptime|tillgänglighet/iu,
+            /response[- ]time|latency|svarstid|responstid/iu,
+            /support|incidenthantering|incident management/iu,
+          ];
 
-        if (targetVal?.info?.termsOfService) {
-          return [];
-        }
+          const matches = patterns.filter((pattern) =>
+            pattern.test(description),
+          ).length;
 
+          return matches >= 2;
+        };
+        // 1. Strukturerad information om servicenivåer
         const customSlaField = targetVal?.info?.['x-sla'];
+
         if (customSlaField && hasValidSlaFields(customSlaField)) {
           return [];
         }
 
+        // 2. Hänvisning till extern dokumentation om servicenivåer
         const externalDocs = targetVal?.externalDocs;
         if (
-          externalDocs?.description &&
-          externalDocs?.url &&
+          typeof externalDocs?.description === 'string' &&
+          typeof externalDocs?.url === 'string' &&
           isValidUrl(externalDocs.url) &&
-          includesSlaTerm(externalDocs.description.toLowerCase())
+          includesSlaTerm(externalDocs.description)
+        ) {
+          return [];
+        }
+
+        // 3. Information om servicenivå i API-beskrivningen
+        const description = targetVal?.info?.description;
+
+        if (
+          typeof description === 'string' &&
+          hasServiceLevelDescription(description)
         ) {
           return [];
         }

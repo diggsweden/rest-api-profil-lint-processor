@@ -521,6 +521,15 @@ describe('StatisticsService.shouldRecord', () => {
     expect(StatisticsService.shouldRecord(req('/api/v1/docs/?url=spec.yaml'))).toBe(true);
   });
 
+  it.each(['/health/live', '/metrics', '/metrics?name=x'])('does not record platform endpoint %s', (url) => {
+    expect(StatisticsService.shouldRecord(req(url))).toBe(false);
+  });
+
+  it('matches ignored paths on whole segments only', () => {
+    expect(StatisticsService.shouldRecord(req('/healthcheck'))).toBe(true);
+    expect(StatisticsService.shouldRecord(req('/metricsfoo'))).toBe(true);
+  });
+
   it('records regular API traffic, including statistics', () => {
     expect(StatisticsService.shouldRecord(req('/api/v1/statistics/requests'))).toBe(true);
     expect(StatisticsService.shouldRecord(req('/api/v1/validation/validatespec'))).toBe(true);

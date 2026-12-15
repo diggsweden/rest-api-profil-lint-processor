@@ -3,12 +3,12 @@
 # SPDX-License-Identifier: CC0-1.0
 name: Run Tests
 on:
-  push:
   workflow_call:
 permissions:
   contents: read
 jobs:
   test:
+    name: Test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
