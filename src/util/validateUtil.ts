@@ -23,6 +23,7 @@ import { translator } from '../i18n.js';
 import { isAllowedExternalRef } from './externalRefPolicy.js';
 import { mapValidationExecutionError } from './mapValidationExecutionError.js';
 import { findRefTargetMismatches } from './refTargetCheck.js';
+import { withExternalFile } from './externalFile.js';
 
 /**
  * 
@@ -425,14 +426,6 @@ async function runStrictValidation(
     // (same interpretation as in non-strict mode). Unknown errors result in a 500 (API) or error logging (CLI).
     throw mapValidationExecutionError(e, { strictEnabled: false }, t);
   }
-}
-
-/** Marks an issue that Spectral found in an external file, so the output can name the file. */
-function withExternalFile(issue: Issue, sourcePath?: string): Issue {
-  if (!sourcePath || !issue.source) return issue;
-  const main = path.resolve(sourcePath);
-  const file = path.resolve(issue.source);
-  return file === main ? issue : { ...issue, file: path.relative(path.dirname(main), file) };
 }
 
 /**
