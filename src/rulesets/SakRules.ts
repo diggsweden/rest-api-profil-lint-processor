@@ -310,6 +310,82 @@ export class Sak18 extends BaseRuleset {
   severity = DiagnosticSeverity.Warning;
 }
 
+export class Sak24 extends BaseRuleset {
+  static customProperties: CustomProperties = {
+    område: 'Säkerhet',
+    id: 'SAK.24',
+  };
+  // Exact match, ignoring case, '_', '-' and whitespace. Extend the list when needed.
+  static forbiddenProperties = [
+    'sqlQuery',
+    'connectionString',
+    'databasePassword',
+    'internalIpAddress',
+    'internalHostName',
+    'privateKey',
+    'clientSecret',
+  ].map(Sak24.normalizePropertyName);
+
+  given = '$.paths[*][*].responses[?(@property.match(/^[45]([0-9]{2}|XX)$/))].content[*].schema..properties[*]~';
+  then = [
+    {
+      function: (targetVal: string, _opts: string, context: any) => {
+        const propertyName = Sak24.normalizePropertyName(targetVal);
+        if (Sak24.isWithinCheckedSchemaParts(context.path) && Sak24.forbiddenProperties.includes(propertyName)) {
+          return [
+            {
+              message: this.message,
+              severity: this.severity,
+            },
+          ];
+        }
+        return [];
+      },
+    },
+    {
+      function: (targetVal: string, _opts: string, paths: string[]) => {
+        this.trackRuleExecutionHandler(
+          JSON.stringify(targetVal, null, 2),
+          _opts,
+          paths,
+          this.severity,
+          this.constructor.name,
+          moduleName,
+          Sak24.customProperties,
+        );
+      },
+    },
+  ];
+
+  constructor(context: RuleExecutionContext) {
+    super(context);
+    super.initializeFormats(['OAS3']);
+    
+    this.description = this.translate('rules.sak24.description');
+    this.message = this.translate('rules.sak24.message');
+  }
+  severity = DiagnosticSeverity.Error;
+
+  private static normalizePropertyName(name: string): string {
+    return name.toLowerCase().replace(/[\s_-]/g, '');
+  }
+
+  // Only nested objects, arrays and composed schemas are checked.
+  private static isWithinCheckedSchemaParts(path: (string | number)[]): boolean {
+    const schemaPath = path.slice(path.indexOf('schema') + 1, -2);
+    const keywords = ['properties', 'allOf', 'oneOf', 'anyOf'];
+
+    for (let i = 0; i < schemaPath.length; i++) {
+      if (keywords.includes(String(schemaPath[i]))) {
+        i++; // skip the property name or array index
+      } else if (schemaPath[i] !== 'items') {
+        return false;
+      }
+    }
+    return true;
+  }
+}
+
 export class Sak29 extends BaseRuleset {
   static customProperties: CustomProperties = {
     område: 'Säkerhet',
@@ -363,4 +439,4 @@ export class Sak29 extends BaseRuleset {
 
   severity = DiagnosticSeverity.Warning;
 }
-export default { Sak09, Sak10, Sak11, Sak15, Sak16, Sak18, Sak29 };
+export default { Sak09, Sak10, Sak11, Sak15, Sak16, Sak18, Sak24, Sak29 };

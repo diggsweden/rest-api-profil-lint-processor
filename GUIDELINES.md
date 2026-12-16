@@ -94,6 +94,7 @@ Detta dokument specificerar reglerna som verktyget tillämpar.
     - [ID: SAK.15](#id-sak15)
     - [ID: SAK.16](#id-sak16)
     - [ID: SAK.18](#id-sak18)
+    - [ID: SAK.24](#id-sak24)
 13. [Område: Förutsättningar](#område-förutsättningar)
     - [ID: FOR.02](#id-for02)
 
@@ -1617,6 +1618,31 @@ Regeln kontrollerar, förutsatt att typen av säkerhetsschema är ett oauth2, at
 ![Exempelbild av en OpenAPI-specifikation där fälten tokenUrl och refreshUrl för OAuth 2.0-flödet clientCredentials är markerade i rött.](images/sak18.png)
 
 _I exemplet ovan kommer regeln att ge ett negativt utfall eftersom clientCredentials fälten tokenUrl samt refreshUrl är specificerat med http._
+
+---
+
+### ID: SAK.24
+
+**Krav:** Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system.
+
+**Typ:** SKALL INTE
+
+**JSON Path Plus-uttryck:**
+
+```
+$.paths[*][*].responses[?(@property.match(/^[45]([0-9]{2}|XX)$/))].content[*].schema..properties[*]~
+```
+
+**Förklaring:**
+Regeln kontrollerar att scheman för felsvar inte deklarerar någon av egenskaperna `sqlQuery`, `connectionString`, `databasePassword`, `internalIpAddress`, `internalHostName`, `privateKey` eller `clientSecret`. Felsvar är svar med en specifik statuskod i 400- eller 500-serien samt svar som anges för ett helt intervall (`4XX` eller `5XX`). Kontrollen omfattar nästlade objekt, arrayer, sammansatta scheman (`allOf`, `oneOf`, `anyOf`) och refererade scheman (`$ref`). Egenskapsnamnen matchas utan hänsyn till skiftläge och namnkonvention, till exempel räknas `sql_query` och `SQL-Query` som `sqlQuery`.
+
+Regeln utgår från de egenskaper som deklareras i specifikationen och kan inte säkerställa vad som faktiskt exponeras till klienten vid körning.
+
+**Exempel:**
+
+![Exempelbild av en OpenAPI-specifikation där egenskapen sqlQuery i schemat för ett 500-svar är markerad i rött.](images/sak24.png)
+
+_I exemplet ovan kommer regeln att ge ett negativt utfall eftersom schemat för 500-svaret deklarerar egenskapen sqlQuery._
 
 ---
 
