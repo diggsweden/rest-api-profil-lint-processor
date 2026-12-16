@@ -447,6 +447,369 @@ testRule('Sak18', [
     ],
   },
 ]);
+testRule('Sak24', [
+  {
+    name: 'giltigt testfall - regeln är inte applicerbar när felsvar saknas',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '200': {
+                description: 'OK',
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - felsvar utan otillåtna egenskaper',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '400': {
+                description: 'Error',
+                content: {
+                  'application/problem+json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        type: { type: 'string' },
+                        title: { type: 'string' },
+                        status: { type: 'string' },
+                        detail: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - närliggande egenskapsnamn ger inte utfall',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '500': {
+                description: 'Error',
+                content: {
+                  'application/problem+json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        clientSecretHint: { type: 'string' },
+                        sqlQueryId: { type: 'string' },
+                        privateKeyRef: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'ogiltigt testfall - 500-svar innehåller sqlQuery',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '500': {
+                description: 'Error',
+                content: {
+                  'application/problem+json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        title: { type: 'string' },
+                        sqlQuery: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message:
+          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
+    name: 'ogiltigt testfall - egenskapsnamn matchas oberoende av skiftläge och namnkonvention',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '400': {
+                description: 'Error',
+                content: {
+                  'application/problem+json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        sql_query: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+              '4XX': {
+                description: 'Error',
+                content: {
+                  'application/problem+json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        'Connection-String': { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+              '5XX': {
+                description: 'Error',
+                content: {
+                  'application/problem+json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        CLIENTSECRET: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message:
+          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+        severity: DiagnosticSeverity.Error,
+      },
+      {
+        message:
+          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+        severity: DiagnosticSeverity.Error,
+      },
+      {
+        message:
+          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
+    name: 'ogiltigt testfall - otillåtna egenskaper i nästlat objekt och array',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '503': {
+                description: 'Error',
+                content: {
+                  'application/problem+json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        debug: {
+                          type: 'object',
+                          properties: {
+                            internalHostName: { type: 'string' },
+                          },
+                        },
+                        errors: {
+                          type: 'array',
+                          items: {
+                            type: 'object',
+                            properties: {
+                              internalIpAddress: { type: 'string' },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message:
+          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+        severity: DiagnosticSeverity.Error,
+      },
+      {
+        message:
+          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
+    name: 'giltigt testfall - otillåten egenskap under additionalProperties omfattas inte',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '500': {
+                description: 'Error',
+                content: {
+                  'application/problem+json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        debug: {
+                          type: 'object',
+                          additionalProperties: {
+                            type: 'object',
+                            properties: {
+                              privateKey: { type: 'string' },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'ogiltigt testfall - otillåten egenskap i schema',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '500': {
+                description: 'Error',
+                content: {
+                  'application/problem+json': {
+                    schema: {
+                      allOf: [
+                        {
+                          type: 'object',
+                          properties: {
+                            databasePassword: { type: 'string' },
+                          },
+                        },
+                      ],
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message:
+          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
+    name: 'ogiltigt testfall - otillåten egenskap i refererat schema',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '500': {
+                description: 'Error',
+                content: {
+                  'application/problem+json': {
+                    schema: {
+                      $ref: '#/components/schemas/Error',
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      components: {
+        schemas: {
+          Error: {
+            type: 'object',
+            properties: {
+              connectionString: { type: 'string' },
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message:
+          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+]);
 testRule('Sak29', [
   {
     name: 'giltigt testfall - regeln är inte applicerbar när requestBody saknas',
