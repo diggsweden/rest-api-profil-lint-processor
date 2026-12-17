@@ -8,6 +8,7 @@ import { BaseRuleset } from './BaseRuleset.js';
 import { CustomProperties } from '../ruleinterface/CustomProperties.js';
 import { SakBaseApiKeyRule } from './rulesetUtil.js';
 import { RuleExecutionContext } from '../util/RuleExecutionContext.js';
+import { isWithinCheckedSchemaParts, normalizePropertyName } from './util/SakRulesUtil.js';
 //import Format from "@stoplight/spectral-formats";
 
 const moduleName: string = 'SakRules.js';
@@ -324,14 +325,14 @@ export class Sak24 extends BaseRuleset {
     'internalHostName',
     'privateKey',
     'clientSecret',
-  ].map(Sak24.normalizePropertyName);
+  ].map(normalizePropertyName);
 
   given = '$.paths[*][*].responses[?(@property.match(/^[45]([0-9]{2}|XX)$/))].content[*].schema..properties[*]~';
   then = [
     {
       function: (targetVal: string, _opts: string, context: any) => {
-        const propertyName = Sak24.normalizePropertyName(targetVal);
-        if (Sak24.isWithinCheckedSchemaParts(context.path) && Sak24.forbiddenProperties.includes(propertyName)) {
+        const propertyName = normalizePropertyName(targetVal);
+        if (isWithinCheckedSchemaParts(context.path) && Sak24.forbiddenProperties.includes(propertyName)) {
           return [
             {
               message: this.message,
@@ -365,25 +366,6 @@ export class Sak24 extends BaseRuleset {
     this.message = this.translate('rules.sak24.message');
   }
   severity = DiagnosticSeverity.Error;
-
-  private static normalizePropertyName(name: string): string {
-    return name.toLowerCase().replace(/[\s_-]/g, '');
-  }
-
-  // Only nested objects, arrays and composed schemas are checked.
-  private static isWithinCheckedSchemaParts(path: (string | number)[]): boolean {
-    const schemaPath = path.slice(path.indexOf('schema') + 1, -2);
-    const keywords = ['properties', 'allOf', 'oneOf', 'anyOf'];
-
-    for (let i = 0; i < schemaPath.length; i++) {
-      if (keywords.includes(String(schemaPath[i]))) {
-        i++; // skip the property name or array index
-      } else if (schemaPath[i] !== 'items') {
-        return false;
-      }
-    }
-    return true;
-  }
 }
 
 export class Sak29 extends BaseRuleset {
