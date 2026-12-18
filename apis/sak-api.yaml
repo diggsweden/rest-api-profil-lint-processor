@@ -17,6 +17,11 @@ info:
 
     The example shows an error response that does not declare any properties exposing internal information, such as sqlQuery, connectionString or clientSecret.
 
+    SAK.26:
+    An API SHALL NOT send technical details (e.g. call stacks or hints about internal components) to the client.
+
+    The example shows an error response that does not declare any properties exposing technical details, such as stackTrace or exceptionStackTrace.
+
     ## Svenska
 
     Dessa är avsiktligt förenklade referensexempel för kapitlet "Säkerhet" i den svenska REST API-profilen. De är inte avsedda att representera ett komplett produktions-API.
@@ -25,6 +30,12 @@ info:
     Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system.
 
     Exemplet visar ett felsvar som inte deklarerar några egenskaper som exponerar intern information, såsom sqlQuery, connectionString eller clientSecret.
+
+    SAK.26:
+    Ett API SKALL INTE skicka tekniska detaljer (t.ex. anropsstackar eller tips på interna komponenter) till klienten.
+
+    Exemplet visar ett felsvar som inte deklarerar några egenskaper som exponerar tekniska detaljer, såsom stackTrace eller exceptionStackTrace.
+
   contact:
     name: RAP-LP
     email: rap-lp@example.com
@@ -131,6 +142,24 @@ paths:
                   detail:
                     type: string
                     example: An unexpected error occurred. Please try again later.
+  # SAK.26 - Example: Error response without properties that expose technical details
+  /example5:
+    get:
+      summary: Example of error response without technical details
+      operationId: exampleRequest5
+      responses:
+        '500':
+          description: example response for OK on sak.26
+          content:
+            application/json:
+              schema:
+                properties:
+                  title:
+                    type: string
+                    example: Internal Server Error
+                  detail:
+                    type: string
+                    example: The request could not be processed.
 components:
   securitySchemes:
     BasicAuth:
