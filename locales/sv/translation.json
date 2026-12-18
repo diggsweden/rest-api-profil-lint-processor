@@ -30,6 +30,7 @@
     "parserLogWriteFailed": "Misslyckades att skriva parserfel till loggfilen:",
     "errorLabel": "Fel",
     "atLabel": "vid",
+    "inFileLabel": "i",
     "lineLabel": "Rad",
     "columnLabel": "Kolumn",
     "parseOrReadError": "Ett fel uppstod vid inläsning/parsing av spec-filen. Se felloggen för mer information.",

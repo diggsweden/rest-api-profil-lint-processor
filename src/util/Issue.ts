@@ -13,6 +13,7 @@ export type Issue = {
   line?: number | null;    // 1-based line if available (null annars)
   location?: string;       // fallback location or original pointer
   source?: string;         // file path / source (if available)
+  file?: string;           // set when the issue is in an external file: its path relative to the spec
   documentationUrl?: string;// optional link
   raw?: string[];          // original lines that created this issue (optional)
   details?: string[];      // extra details (optional)

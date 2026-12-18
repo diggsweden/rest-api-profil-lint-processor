@@ -30,6 +30,7 @@
     "parserLogWriteFailed": "Failed to write parser error to the log file:",
     "errorLabel": "Error",
     "atLabel": "at",
+    "inFileLabel": "in",
     "lineLabel": "Line",
     "columnLabel": "Column",
     "parseOrReadError": "An error occurred while reading/parsing the specification file. See the error log for more information.",
