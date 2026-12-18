@@ -8,6 +8,7 @@ import { BaseRuleset } from './BaseRuleset.js';
 import { CustomProperties } from '../ruleinterface/CustomProperties.js';
 import { SakBaseApiKeyRule } from './rulesetUtil.js';
 import { RuleExecutionContext } from '../util/RuleExecutionContext.js';
+import { isWithinCheckedSchemaParts, normalizePropertyName } from './util/SakRulesUtil.js';
 //import Format from "@stoplight/spectral-formats";
 
 const moduleName: string = 'SakRules.js';
@@ -310,6 +311,63 @@ export class Sak18 extends BaseRuleset {
   severity = DiagnosticSeverity.Warning;
 }
 
+export class Sak24 extends BaseRuleset {
+  static customProperties: CustomProperties = {
+    område: 'Säkerhet',
+    id: 'SAK.24',
+  };
+  // Exact match, ignoring case, '_', '-' and whitespace. Extend the list when needed.
+  static forbiddenProperties = [
+    'sqlQuery',
+    'connectionString',
+    'databasePassword',
+    'internalIpAddress',
+    'internalHostName',
+    'privateKey',
+    'clientSecret',
+  ].map(normalizePropertyName);
+
+  given = '$.paths[*][*].responses[?(@property.match(/^[45]([0-9]{2}|XX)$/))].content[*].schema..properties[*]~';
+  then = [
+    {
+      function: (targetVal: string, _opts: string, context: any) => {
+        const propertyName = normalizePropertyName(String(targetVal));
+        if (isWithinCheckedSchemaParts(context.path) && Sak24.forbiddenProperties.includes(propertyName)) {
+          return [
+            {
+              message: this.message,
+              severity: this.severity,
+            },
+          ];
+        }
+        return [];
+      },
+    },
+    {
+      function: (targetVal: string, _opts: string, paths: string[]) => {
+        this.trackRuleExecutionHandler(
+          JSON.stringify(targetVal, null, 2),
+          _opts,
+          paths,
+          this.severity,
+          this.constructor.name,
+          moduleName,
+          Sak24.customProperties,
+        );
+      },
+    },
+  ];
+
+  constructor(context: RuleExecutionContext) {
+    super(context);
+    super.initializeFormats(['OAS3']);
+    
+    this.description = this.translate('');
+    this.message = this.translate('rules.sak24.message');
+  }
+  severity = DiagnosticSeverity.Error;
+}
+
 export class Sak29 extends BaseRuleset {
   static customProperties: CustomProperties = {
     område: 'Säkerhet',
@@ -363,4 +421,4 @@ export class Sak29 extends BaseRuleset {
 
   severity = DiagnosticSeverity.Warning;
 }
-export default { Sak09, Sak10, Sak11, Sak15, Sak16, Sak18, Sak29 };
+export default { Sak09, Sak10, Sak11, Sak15, Sak16, Sak18, Sak24, Sak29 };

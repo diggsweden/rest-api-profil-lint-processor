@@ -55,6 +55,7 @@ const ruleTypes = [
   SakRules.Sak15,
   SakRules.Sak16,
   SakRules.Sak18,
+  SakRules.Sak24,
   SakRules.Sak29,
   SpaRules.Spa02,
   SpaRules.Spa04,
