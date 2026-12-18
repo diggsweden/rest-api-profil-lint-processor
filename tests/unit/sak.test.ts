@@ -36,6 +36,33 @@ testRule('Sak01', [
     errors: [],
   },
   {
+    name: 'giltigt testfall - properties angivet som array hanteras utan fel',
+    document: {
+      openapi: '3.0.1',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '500': {
+                description: 'Internal error',
+                content: {
+                  'application/json': {
+                    schema: {
+                      type: 'object',
+                      properties: ['sqlQuery', 'clientSecret'],
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
     name: 'ogiltigt testfall - två servrar finns med en inkorrekt url',
     document: {
       openapi: '3.1.0',
@@ -561,7 +588,7 @@ testRule('Sak24', [
     errors: [
       {
         message:
-          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+          'Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system.',
         severity: DiagnosticSeverity.Error,
       },
     ],
@@ -622,17 +649,17 @@ testRule('Sak24', [
     errors: [
       {
         message:
-          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+          'Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system.',
         severity: DiagnosticSeverity.Error,
       },
       {
         message:
-          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+          'Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system.',
         severity: DiagnosticSeverity.Error,
       },
       {
         message:
-          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+          'Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system.',
         severity: DiagnosticSeverity.Error,
       },
     ],
@@ -681,12 +708,12 @@ testRule('Sak24', [
     errors: [
       {
         message:
-          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+          'Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system.',
         severity: DiagnosticSeverity.Error,
       },
       {
         message:
-          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+          'Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system.',
         severity: DiagnosticSeverity.Error,
       },
     ],
@@ -762,7 +789,7 @@ testRule('Sak24', [
     errors: [
       {
         message:
-          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+          'Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system.',
         severity: DiagnosticSeverity.Error,
       },
     ],
@@ -804,7 +831,7 @@ testRule('Sak24', [
     errors: [
       {
         message:
-          'Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system.',
+          'Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system.',
         severity: DiagnosticSeverity.Error,
       },
     ],

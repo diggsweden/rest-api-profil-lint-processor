@@ -331,7 +331,7 @@ export class Sak24 extends BaseRuleset {
   then = [
     {
       function: (targetVal: string, _opts: string, context: any) => {
-        const propertyName = normalizePropertyName(targetVal);
+        const propertyName = normalizePropertyName(String(targetVal));
         if (isWithinCheckedSchemaParts(context.path) && Sak24.forbiddenProperties.includes(propertyName)) {
           return [
             {
@@ -362,7 +362,7 @@ export class Sak24 extends BaseRuleset {
     super(context);
     super.initializeFormats(['OAS3']);
     
-    this.description = this.translate('rules.sak24.description');
+    this.description = this.translate('');
     this.message = this.translate('rules.sak24.message');
   }
   severity = DiagnosticSeverity.Error;

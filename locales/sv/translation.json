@@ -389,7 +389,7 @@
       "message": "OAuth version 2.0 eller senare BÖR användas för auktorisation."
     },
     "sak24": {
-      "message": "Felmeddelanden SKALL INTE (SAK.24) avslöja information som kan användas för att attackera ditt system."
+      "message": "Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system."
     },
     "sak29": {
       "message": "Man BÖR (SAK.29) respektera angiven Content-Type i header. Förfrågningar som innehåller oväntade eller saknade Content-Type headers bör avvisas med HTTP-status 415 Unsupported Media Type."
