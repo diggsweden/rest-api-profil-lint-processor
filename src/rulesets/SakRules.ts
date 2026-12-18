@@ -8,7 +8,13 @@ import { BaseRuleset } from './BaseRuleset.js';
 import { CustomProperties } from '../ruleinterface/CustomProperties.js';
 import { SakBaseApiKeyRule } from './rulesetUtil.js';
 import { RuleExecutionContext } from '../util/RuleExecutionContext.js';
-import { isWithinCheckedSchemaParts, normalizePropertyName } from './util/SakRulesUtil.js';
+import {
+  isWithinCheckedSchemaParts,
+  normalizePropertyName,
+  allowsWildcardOrigin,
+  findAllowOriginHeaders,
+  hasMandatorySecurity,
+} from './util/SakRulesUtil.js';
 //import Format from "@stoplight/spectral-formats";
 
 const moduleName: string = 'SakRules.js';
@@ -273,6 +279,53 @@ export class Sak16 extends SakBaseApiKeyRule {
     return result;
   }
 }
+export class Sak17 extends BaseRuleset {
+  static customProperties: CustomProperties = {
+    område: 'Säkerhet',
+    id: 'SAK.17',
+  };
+  given = '$';
+  then = [
+    {
+      function: (targetVal: any, _opts: string, _context: any) => {
+        return findAllowOriginHeaders(targetVal?.paths)
+          .filter(
+            ({ header, operation }) =>
+              allowsWildcardOrigin(header) && hasMandatorySecurity(operation, targetVal.security),
+          )
+          .map(({ path }) => ({
+            message: this.message,
+            severity: this.severity,
+            path,
+          }));
+      },
+    },
+    {
+      function: (targetVal: any, _opts: string, paths: string[]) => {
+        for (const { header } of findAllowOriginHeaders(targetVal?.paths)) {
+          this.trackRuleExecutionHandler(
+            JSON.stringify(header, null, 2),
+            _opts,
+            paths,
+            this.severity,
+            this.constructor.name,
+            moduleName,
+            Sak17.customProperties,
+          );
+        }
+      },
+    },
+  ];
+  constructor(context: RuleExecutionContext) {
+    super(context);
+    super.initializeFormats(['OAS3']);
+
+    this.description = '';
+    this.message = this.translate('rules.sak17.message');
+  }
+  severity = DiagnosticSeverity.Warning;
+}
+
 export class Sak18 extends BaseRuleset {
   static customProperties: CustomProperties = {
     område: 'Säkerhet',
@@ -361,7 +414,7 @@ export class Sak24 extends BaseRuleset {
   constructor(context: RuleExecutionContext) {
     super(context);
     super.initializeFormats(['OAS3']);
-    
+
     this.description = this.translate('');
     this.message = this.translate('rules.sak24.message');
   }
@@ -421,4 +474,4 @@ export class Sak29 extends BaseRuleset {
 
   severity = DiagnosticSeverity.Warning;
 }
-export default { Sak09, Sak10, Sak11, Sak15, Sak16, Sak18, Sak24, Sak29 };
+export default { Sak09, Sak10, Sak11, Sak15, Sak16, Sak17, Sak18, Sak24, Sak29 };

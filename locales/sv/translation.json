@@ -384,6 +384,9 @@
       "description": "API-nycklar SKALL inkluderas i HTTP-headern eftersom querysträngar kan sparas i okrypterat format.",
       "message": "API-nycklar SKALL inkluderas i HTTP-headern eftersom querysträngar kan sparas av klienten eller servern i okrypterat format av webbläsaren eller serverapplikationen."
     },
+    "sak17": {
+      "message": "CORS-headers BÖR endast användas när det är nödvändigt. Wildcard (*) i Access-Control-Allow-Origin bör inte användas för operationer som kräver autentisering eller auktorisation."
+    },
     "sak18": {
       "description": "OAuth är ett auktorisationsprotokoll som säkert delegerar behörighet till en annan resurs.",
       "message": "OAuth version 2.0 eller senare BÖR användas för auktorisation."
