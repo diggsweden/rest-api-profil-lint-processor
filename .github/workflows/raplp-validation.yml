@@ -1,0 +1,40 @@
+# SPDX-FileCopyrightText: 2026 Digg - Agency for Digital Government
+#
+# SPDX-License-Identifier: CC0-1.0
+name: REST API profile validation
+on:
+  workflow_call: # Called by the pull request workflow
+  workflow_dispatch: # Manual run
+  push:
+    branches:
+      - main # Keeps Code Scanning in sync with main
+permissions:
+  contents: read
+jobs:
+  validate:
+    name: RAP-LP
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # Upload SARIF to Code Scanning
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run RAP-LP
+        env:
+          RAPLP_IMAGE: ghcr.io/diggsweden/rest-api-profil-lint-processor:v3.0.1
+        run: |
+          docker run --user "$(id -u)" -v "$PWD:/data" -w /data \
+            --entrypoint node "$RAPLP_IMAGE" /app/dist/app.js \
+            --file rap-lp-openapi.yaml \
+            --strict \
+            --minConformance 85 \
+            --sarif raplp.sarif
+      - name: Upload SARIF (skipped unless on main)
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && hashFiles('raplp.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        with:
+          sarif_file: raplp.sarif
+          category: raplp

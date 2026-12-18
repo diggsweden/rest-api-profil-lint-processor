@@ -40,3 +40,10 @@ jobs:
       contents: read # Read test files and source code
       packages: read # Fetch test dependencies from registry
     uses: ./.github/workflows/test.yml
+  # Validates the OpenAPI spec with RAP-LP.
+  raplp-validation:
+    name: REST API profile validation
+    permissions:
+      contents: read
+      security-events: write # Required for SARIF upload
+    uses: ./.github/workflows/raplp-validation.yml
