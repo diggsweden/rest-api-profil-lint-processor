@@ -368,6 +368,55 @@ export class Sak24 extends BaseRuleset {
   severity = DiagnosticSeverity.Error;
 }
 
+export class Sak26 extends BaseRuleset {
+  static customProperties: CustomProperties = {
+    område: 'Säkerhet',
+    id: 'SAK.26',
+  };
+  // Exact match, ignoring case, '_', '-' and whitespace. Also covers stack_trace and exception_stack_trace.
+  static forbiddenProperties = ['stackTrace', 'exceptionStackTrace'].map((name) => normalizePropertyName(name));
+
+  given = '$.paths[*][*].responses[?(@property.match(/^[45]([0-9]{2}|XX)$/))].content[*].schema..properties[*]~';
+  then = [
+    {
+      function: (targetVal: string, _opts: string, context: any) => {
+        const propertyName = normalizePropertyName(String(targetVal));
+        if (isWithinCheckedSchemaParts(context.path) && Sak26.forbiddenProperties.includes(propertyName)) {
+          return [
+            {
+              message: this.message,
+              severity: this.severity,
+            },
+          ];
+        }
+        return [];
+      },
+    },
+    {
+      function: (targetVal: string, _opts: string, paths: string[]) => {
+        this.trackRuleExecutionHandler(
+          JSON.stringify(targetVal, null, 2),
+          _opts,
+          paths,
+          this.severity,
+          this.constructor.name,
+          moduleName,
+          Sak26.customProperties,
+        );
+      },
+    },
+  ];
+
+  constructor(context: RuleExecutionContext) {
+    super(context);
+    super.initializeFormats(['OAS3']);
+
+    this.description = '';
+    this.message = this.translate('rules.sak26.message');
+  }
+  severity = DiagnosticSeverity.Error;
+}
+
 export class Sak29 extends BaseRuleset {
   static customProperties: CustomProperties = {
     område: 'Säkerhet',
@@ -421,4 +470,4 @@ export class Sak29 extends BaseRuleset {
 
   severity = DiagnosticSeverity.Warning;
 }
-export default { Sak09, Sak10, Sak11, Sak15, Sak16, Sak18, Sak24, Sak29 };
+export default { Sak09, Sak10, Sak11, Sak15, Sak16, Sak18, Sak24, Sak26, Sak29 };

@@ -95,6 +95,8 @@ Detta dokument specificerar reglerna som verktyget tillämpar.
     - [ID: SAK.16](#id-sak16)
     - [ID: SAK.18](#id-sak18)
     - [ID: SAK.24](#id-sak24)
+    - [ID: SAK.26](#id-sak26)
+    - [ID: SAK.29](#id-sak29)
 13. [Område: Förutsättningar](#område-förutsättningar)
     - [ID: FOR.02](#id-for02)
 
@@ -1643,6 +1645,31 @@ Regeln utgår från de egenskaper som deklareras i specifikationen och kan inte 
 ![Exempelbild av en OpenAPI-specifikation där egenskapen sqlQuery i schemat för ett 500-svar är markerad i rött.](images/sak24.png)
 
 _I exemplet ovan kommer regeln att ge ett negativt utfall eftersom schemat för 500-svaret deklarerar egenskapen sqlQuery._
+
+---
+
+### ID: SAK.26
+
+**Krav:** Ett API SKALL INTE skicka tekniska detaljer (t.ex. anropsstackar eller tips på interna komponenter) till klienten.
+
+**Typ:** SKALL INTE
+
+**JSON Path Plus-uttryck:**
+
+```
+$.paths[*][*].responses[?(@property.match(/^[45]([0-9]{2}|XX)$/))].content[*].schema..properties[*]~
+```
+
+**Förklaring:**
+Regeln kontrollerar att scheman för felsvar inte deklarerar någon av egenskaperna `stackTrace` eller `exceptionStackTrace`. Felsvar är svar med en specifik statuskod i 400- eller 500-serien samt svar som anges för ett helt intervall (`4XX` eller `5XX`). Kontrollen omfattar nästlade objekt, arrayer, sammansatta scheman (`allOf`, `oneOf`, `anyOf`) och refererade scheman (`$ref`). Egenskapsnamnen matchas utan hänsyn till skiftläge och namnkonvention, till exempel räknas `stack_trace` och `Stack-Trace` som `stackTrace`.
+
+Regeln utgår från de egenskaper som deklareras i specifikationen och kan inte säkerställa vad som faktiskt exponeras till klienten vid körning, eller att andra egenskaper inte innehåller tekniska detaljer.
+
+**Exempel:**
+
+![Exempelbild av en OpenAPI-specifikation där egenskapen stackTrace i schemat för ett 500-svar är markerad i rött.](images/sak26.png)
+
+_I exemplet ovan kommer regeln att ge ett negativt utfall eftersom schemat för 500-svaret deklarerar egenskapen stackTrace._
 
 ---
 
