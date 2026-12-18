@@ -95,6 +95,7 @@ Detta dokument specificerar reglerna som verktyget tillämpar.
     - [ID: SAK.16](#id-sak16)
     - [ID: SAK.18](#id-sak18)
     - [ID: SAK.24](#id-sak24)
+    - [ID: SAK.29](#id-sak29)
 13. [Område: Förutsättningar](#område-förutsättningar)
     - [ID: FOR.02](#id-for02)
 
