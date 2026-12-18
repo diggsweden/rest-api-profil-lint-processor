@@ -837,6 +837,143 @@ testRule('Sak24', [
     ],
   },
 ]);
+testRule('Sak26', [
+  {
+    name: 'giltigt testfall - 200-svar kontrolleras inte',
+    document: {
+      openapi: '3.1.0',
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '200': {
+                content: { 'application/json': { schema: { properties: { stackTrace: { type: 'string' } } } } },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - felsvar utan otillåtna egenskaper',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '500': {
+                description: 'Error',
+                content: {
+                  'application/problem+json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        title: { type: 'string' },
+                        detail: { type: 'string' },
+                        stackTraceId: { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'ogiltigt testfall - otillåtna egenskaper med olika namnkonventioner',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '5XX': {
+                description: 'Error',
+                content: {
+                  'application/problem+json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        Stack_Trace: { type: 'string' },
+                        'exception-stack-trace': { type: 'string' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message:
+          'Ett API SKALL INTE skicka tekniska detaljer (t.ex. anropsstackar eller tips på interna komponenter) till klienten.',
+        severity: DiagnosticSeverity.Error,
+      },
+      {
+        message:
+          'Ett API SKALL INTE skicka tekniska detaljer (t.ex. anropsstackar eller tips på interna komponenter) till klienten.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
+    name: 'ogiltigt testfall - otillåten egenskap i sammansatt och refererat schema med array',
+    document: {
+      openapi: '3.1.0',
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '500': {
+                content: {
+                  'application/problem+json': {
+                    schema: {
+                      oneOf: [{ $ref: '#/components/schemas/Error' }],
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      components: {
+        schemas: {
+          Error: {
+            properties: {
+              errors: {
+                items: {
+                  properties: {
+                    stackTrace: { type: 'string' },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message:
+          'Ett API SKALL INTE skicka tekniska detaljer (t.ex. anropsstackar eller tips på interna komponenter) till klienten.',
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+]);
 testRule('Sak29', [
   {
     name: 'giltigt testfall - regeln är inte applicerbar när requestBody saknas',
