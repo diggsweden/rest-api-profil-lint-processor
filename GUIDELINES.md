@@ -93,6 +93,7 @@ Detta dokument specificerar reglerna som verktyget tillämpar.
     - [ID: SAK.11](#id-sak11)
     - [ID: SAK.15](#id-sak15)
     - [ID: SAK.16](#id-sak16)
+    - [ID: SAK.17](#id-sak17)
     - [ID: SAK.18](#id-sak18)
     - [ID: SAK.24](#id-sak24)
 13. [Område: Förutsättningar](#område-förutsättningar)
@@ -1595,6 +1596,33 @@ Regeln kontrollerar, under förutsättning att ett security scheme är definiera
 ![Exempelbild av en OpenAPI-specifikation där säkerhetsschemat ApiKeyQuery är markerat i rött. Schemat har typen apiKey och fältet in är satt till header.](images/sak16.png)
 
 _I exemplet ovan ger regeln ett positivt utfall, eftersom det definierade säkerhetsschemat 'ApiKeyQuery' har typen 'apiKey' och parametern 'in' är satt till 'header', vilket är i linje med regeln._
+
+---
+
+### ID: SAK.17
+
+**Krav:** CORS-headers (Cross-origin resource sharing) BÖR endast användas när det är nödvändigt.
+
+**Typ:** BÖR
+
+**JSON Path Plus-uttryck:**
+
+```
+$
+```
+
+**Förklaring:**
+Regeln kontrollerar att response-headern `Access-Control-Allow-Origin` inte tillåter wildcard (`*`) för operationer som har ett obligatoriskt säkerhetskrav. Wildcard identifieras via `enum` eller `const` i headerns schema, och headernamnet matchas utan hänsyn till skiftläge.
+
+Säkerhetskravet hämtas från operationens `security` eller, om det saknas, från det globala `security`. Säkerhetskravet räknas inte som obligatoriskt om listan är tom (`[]`) eller innehåller ett tomt krav (`{}`), eftersom operationen då kan anropas anonymt.
+
+Regeln kräver inte att CORS-headers dokumenteras. Om headern inte är deklarerad är regeln inte applicerbar. Kontrollen är partiell och utgår från specifikationen, den kan inte säkerställa vilka headers som faktiskt returneras vid körning.
+
+**Exempel:**
+
+![Exempelbild av en OpenAPI-specifikation där säkerhetskravet oAuth2 och response-headern Access-Control-Allow-Origin med wildcard i enum är markerade i rött.](images/sak17.png)
+
+_I exemplet ovan kommer regeln att ge ett negativt utfall eftersom wildcard tillåts för en operation som kräver OAuth 2.0._
 
 ---
 
