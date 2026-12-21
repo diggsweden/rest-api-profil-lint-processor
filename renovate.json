@@ -93,6 +93,13 @@
       "addLabels": ["documentation"],
       "groupName": "documentation tools",
       "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "TEMPORARY: TypeScript major updates require Dependency Dashboard approval until typescript-eslint supports TS 7. Remove once TS 7 is merged.",
+      "matchPackageNames": ["typescript"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true,
+      "minimumReleaseAge": "7 days"
     }
   ]
 }
