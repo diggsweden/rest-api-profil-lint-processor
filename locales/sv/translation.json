@@ -391,6 +391,9 @@
     "sak24": {
       "message": "Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system."
     },
+    "sak26": {
+      "message": "Ett API SKALL INTE skicka tekniska detaljer (t.ex. anropsstackar eller tips på interna komponenter) till klienten."
+    },
     "sak29": {
       "message": "Man BÖR (SAK.29) respektera angiven Content-Type i header. Förfrågningar som innehåller oväntade eller saknade Content-Type headers bör avvisas med HTTP-status 415 Unsupported Media Type."
     },
