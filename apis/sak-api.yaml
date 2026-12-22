@@ -12,6 +12,11 @@ info:
 
     These are deliberately simple reference examples for the chapter "Security" in the Swedish REST API Profile. They are not intended to represent a complete production API.
 
+    SAK.23:
+    HATEOAS SHOULD be used to abstract permitted actions.
+
+    The example shows a response with a link (links) that refers to another operation with operationId.
+
     SAK.24:
     Error messages SHALL NOT reveal information that can be used to attack your system.
 
@@ -20,6 +25,11 @@ info:
     ## Svenska
 
     Dessa är avsiktligt förenklade referensexempel för kapitlet "Säkerhet" i den svenska REST API-profilen. De är inte avsedda att representera ett komplett produktions-API.
+
+    SAK.23:
+    HATEOAS BÖR användas för att abstrahera tillåtna åtgärder.
+
+    Exemplet visar ett svar med en länk (links) som refererar till en annan operation med operationId.
 
     SAK.24:
     Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system.
@@ -36,9 +46,10 @@ info:
 servers:
   - url: https://example.com/myapi/v2
 paths:
+  # SAK.23 - Example: Response with a link to another operation
   /example:
     post:
-      summary: Example API with Payload in Headers Allowed
+      summary: Example API with Payload in Headers Allowed, and HATEOS link
       description: For testing
       operationId: exampleRequest
       tags:
@@ -68,6 +79,10 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+          links:
+            getExample3:
+              operationId: exampleRequest3
+              description: Link to a related operation (SAK.23)
   /example2:
     post:
       summary: Example API with Payload in Headers Allowed

@@ -474,6 +474,149 @@ testRule('Sak18', [
     ],
   },
 ]);
+testRule('Sak23', [
+  {
+    name: 'giltigt testfall - länk med operationId',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/orders': {
+          post: {
+            responses: {
+              '201': {
+                description: 'Created',
+                links: {
+                  getOrder: {
+                    operationId: 'getOrder',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - länk med operationRef',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/orders': {
+          post: {
+            responses: {
+              '201': {
+                description: 'Created',
+                links: {
+                  getOrder: {
+                    operationRef: '#/paths/~1orders~1{id}/get',
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - länk i svarsschemat',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/orders': {
+          post: {
+            responses: {
+              '201': {
+                description: 'Created',
+                content: {
+                  'application/json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        _links: {
+                          type: 'object',
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - länkobjekt med href och rel i en lista',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/orders': {
+          get: {
+            responses: {
+              '200': {
+                description: 'OK',
+                content: {
+                  'application/json': {
+                    schema: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        properties: {
+                          href: {
+                            type: 'string',
+                          },
+                          rel: {
+                            type: 'string',
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'ogiltigt testfall - inga länkar i API:et',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/orders': {
+          post: {
+            responses: {
+              '201': {
+                description: 'Created',
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message: 'HATEOAS BÖR användas för att abstrahera tillåtna åtgärder.',
+        path: ['paths'],
+        severity: DiagnosticSeverity.Warning,
+      },
+    ],
+  },
+]);
 testRule('Sak24', [
   {
     name: 'giltigt testfall - regeln är inte applicerbar när felsvar saknas',

@@ -94,6 +94,7 @@ Detta dokument specificerar reglerna som verktyget tillämpar.
     - [ID: SAK.15](#id-sak15)
     - [ID: SAK.16](#id-sak16)
     - [ID: SAK.18](#id-sak18)
+    - [ID: SAK.23](#id-sak23)
     - [ID: SAK.24](#id-sak24)
 13. [Område: Förutsättningar](#område-förutsättningar)
     - [ID: FOR.02](#id-for02)
@@ -1618,6 +1619,37 @@ Regeln kontrollerar, förutsatt att typen av säkerhetsschema är ett oauth2, at
 ![Exempelbild av en OpenAPI-specifikation där fälten tokenUrl och refreshUrl för OAuth 2.0-flödet clientCredentials är markerade i rött.](images/sak18.png)
 
 _I exemplet ovan kommer regeln att ge ett negativt utfall eftersom clientCredentials fälten tokenUrl samt refreshUrl är specificerat med http._
+
+---
+
+### ID: SAK.23
+
+**Krav:** HATEOAS BÖR användas för att abstrahera tillåtna åtgärder.
+
+**Typ:** BÖR
+
+**JSON Path Plus-uttryck:**
+
+```
+$.paths
+```
+
+**Förklaring:**
+Regeln kontrollerar att minst ett svar i API:et deklarerar en länk. En länk beskriver en efterföljande åtgärd, det vill säga en annan operation eller resurs som klienten kan anropa härnäst, till exempel att hämta en order som just har skapats.
+
+Följande räknas som en länk:
+
+- Ett OpenAPI `links`-objekt med `operationId` eller `operationRef`
+- En `_links`-egenskap i ett svarsschema
+- Ett länkobjekt i ett svarsschema med egenskaperna `href` och `rel`, eller `href` och `method`
+
+Regeln är en indikation på att HATEOAS används, inte ett bevis. Den kontrollerar inte att länkarna är korrekta eller att de returneras till klienten vid körning. Alla API:er har inte åtgärder som är meningsfulla att länka till, så ett negativt utfall innebär inte nödvändigtvis en avvikelse från kravet.
+
+**Exempel:**
+
+![Exempelbild av en OpenAPI-specifikation där ett 201-svar har en länk under links som med operationId refererar till operationen getOrder.](images/sak23.png)
+
+_I exemplet ovan ger regeln ett positivt utfall, eftersom 201-svaret deklarerar en länk till operationen getOrder._
 
 ---
 

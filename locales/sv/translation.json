@@ -388,6 +388,10 @@
       "description": "OAuth är ett auktorisationsprotokoll som säkert delegerar behörighet till en annan resurs.",
       "message": "OAuth version 2.0 eller senare BÖR användas för auktorisation."
     },
+    "sak23": {
+      "description": "Länkar i svaren visar klienten vilka åtgärder som är möjliga härnäst. Regeln kontrollerar att minst ett svar i API:et deklarerar en länk.",
+      "message": "HATEOAS BÖR användas för att abstrahera tillåtna åtgärder."
+    },
     "sak24": {
       "message": "Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system."
     },
