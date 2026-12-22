@@ -8,7 +8,7 @@ import { BaseRuleset } from './BaseRuleset.js';
 import { CustomProperties } from '../ruleinterface/CustomProperties.js';
 import { SakBaseApiKeyRule } from './rulesetUtil.js';
 import { RuleExecutionContext } from '../util/RuleExecutionContext.js';
-import { isWithinCheckedSchemaParts, normalizePropertyName } from './util/SakRulesUtil.js';
+import { isWithinCheckedSchemaParts, normalizePropertyName, hasDeclaredLinks } from './util/SakRulesUtil.js';
 //import Format from "@stoplight/spectral-formats";
 
 const moduleName: string = 'SakRules.js';
@@ -311,6 +311,51 @@ export class Sak18 extends BaseRuleset {
   severity = DiagnosticSeverity.Warning;
 }
 
+export class Sak23 extends BaseRuleset {
+  static customProperties: CustomProperties = {
+    område: 'Säkerhet',
+    id: 'SAK.23',
+  };
+  given = '$.paths';
+  then = [
+    {
+      function: (targetVal: any) => {
+        if (hasDeclaredLinks(targetVal)) {
+          return [];
+        }
+        return [
+          {
+            message: this.message,
+            severity: this.severity,
+          },
+        ];
+      },
+    },
+    {
+      function: (targetVal: any, _opts: string, paths: string[]) => {
+        this.trackRuleExecutionHandler(
+          JSON.stringify(targetVal, null, 2),
+          _opts,
+          paths,
+          this.severity,
+          this.constructor.name,
+          moduleName,
+          Sak23.customProperties,
+        );
+      },
+    },
+  ];
+
+  constructor(context: RuleExecutionContext) {
+    super(context);
+    super.initializeFormats(['OAS3']);
+
+    this.description = this.translate('rules.sak23.description');
+    this.message = this.translate('rules.sak23.message');
+  }
+  severity = DiagnosticSeverity.Warning;
+}
+
 export class Sak24 extends BaseRuleset {
   static customProperties: CustomProperties = {
     område: 'Säkerhet',
@@ -421,4 +466,4 @@ export class Sak29 extends BaseRuleset {
 
   severity = DiagnosticSeverity.Warning;
 }
-export default { Sak09, Sak10, Sak11, Sak15, Sak16, Sak18, Sak24, Sak29 };
+export default { Sak09, Sak10, Sak11, Sak15, Sak16, Sak18, Sak23, Sak24, Sak29 };
