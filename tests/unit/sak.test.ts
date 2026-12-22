@@ -555,6 +555,43 @@ testRule('Sak23', [
     errors: [],
   },
   {
+    name: 'giltigt testfall - länkobjekt med href och rel i en lista',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/orders': {
+          get: {
+            responses: {
+              '200': {
+                description: 'OK',
+                content: {
+                  'application/json': {
+                    schema: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        properties: {
+                          href: {
+                            type: 'string',
+                          },
+                          rel: {
+                            type: 'string',
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
     name: 'ogiltigt testfall - inga länkar i API:et',
     document: {
       openapi: '3.1.0',
