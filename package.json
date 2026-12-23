@@ -7,7 +7,7 @@
   },
   "type": "module",
   "engines": {
-    "node": "<=26.13.1"
+    "node": "<=26.15.0"
   },
   "files": [
     "dist",
@@ -39,7 +39,6 @@
   },
   "devDependencies": {
     "@stoplight/spectral-formats": "1.8.3",
-    "@types/adm-zip": "0.6.0",
     "@types/better-sqlite3": "9.6.0",
     "@types/express": "5.0.6",
     "@types/jest": "30.0.0",
@@ -54,6 +53,7 @@
   },
   "dependencies": {
     "@apidevtools/swagger-parser": "^12.1.0",
+    "@prometheus-io/client": "^0.16.1",
     "@stoplight/spectral-core": "^1.20.0",
     "@stoplight/spectral-functions": "^1.7.2",
     "@stoplight/spectral-parsers": "^1.0.5",
@@ -71,7 +71,6 @@
     "@types/express": "^5.0.0",
     "better-sqlite3": "^13.0.3",
     "path": "^0.12.7",
-    "prom-client": "^15.1.3",
     "swagger-ui-express": "^5.0.1",
     "yamljs": "^0.3.0",
     "yargs": "^18.2.0"
@@ -93,5 +92,10 @@
   },
   "author": "Digg - Agency for Digital Government",
   "license": "EUPL",
-  "keywords": []
+  "keywords": [],
+  "allowScripts": {
+    "@parcel/watcher": false,
+    "@scarf/scarf": false,
+    "better-sqlite3": false
+  }
 }

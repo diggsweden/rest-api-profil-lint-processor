@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
-import client from 'prom-client';
+import client from '@prometheus-io/client';
 
 export const register = new client.Registry();
 
