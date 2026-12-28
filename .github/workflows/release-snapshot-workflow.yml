@@ -30,7 +30,7 @@ jobs:
       actions: read # Read the run's artifacts
       contents: read # Read code for building
       packages: write # Push snapshot packages and images
-    uses: diggsweden/forge-ci/.github/workflows/release-snapshot-orchestrator.yml@2e8d94e287335b5cb6c506fd1cdb504dc21ea4f0 # v0.96.6
+    uses: diggsweden/forge-ci/.github/workflows/release-snapshot-orchestrator.yml@03bfd9f385aa3de7dc94473260804f251c039258 # v0.96.7
     with:
       branch: ${{ github.ref_name }}
       # Runtime images are pinned to the same Forge CI release.
