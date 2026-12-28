@@ -25,7 +25,7 @@ jobs:
       contents: read # Clone repository and read source code
     with:
       # Runtime images are pinned to the same Forge CI release.
-      runtime-image: ghcr.io/diggsweden/forge-ci-runtime-base:v0.96.6@sha256:2ce5cfb7da3ddfc20c7246f63af07e155102eb90c17352061a71e75dd088e397
+      runtime-image: ghcr.io/diggsweden/forge-ci-runtime-base:v0.96.7@sha256:d11499b6deb0bf2b584fada766abe78691724b5798d76ecad7132ae392dabb38
       # The lint image, pinned by digest: the plan job refuses a tag.
       nanolinter-image: ghcr.io/itiquette/nanolinter:v0.94.20-javascript-typescript@sha256:adcfc5e410d6ec8e0746518697c462d001d788e8d0525e27f7e66cc5e594de51
       # Lint findings fail the pull request, as the lint job did before.

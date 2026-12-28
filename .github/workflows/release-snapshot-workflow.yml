@@ -34,7 +34,7 @@ jobs:
     with:
       branch: ${{ github.ref_name }}
       # Runtime images are pinned to the same Forge CI release.
-      runtime-image: ghcr.io/diggsweden/forge-ci-runtime-base:v0.96.6@sha256:2ce5cfb7da3ddfc20c7246f63af07e155102eb90c17352061a71e75dd088e397
-      runtime-image-full: ghcr.io/diggsweden/forge-ci-runtime:v0.96.6@sha256:2d8007ffc93604d3ca6443b79fd4a55959dcc8fd090cb5ece85c317db615cf04
-      runtime-image-node: ghcr.io/diggsweden/forge-ci-runtime-node-26:v0.96.6@sha256:83a8285b34022077a261331eea59301be35bf76c9cd4f9878b5c7559ba4e3052
+      runtime-image: ghcr.io/diggsweden/forge-ci-runtime-base:v0.96.7@sha256:d11499b6deb0bf2b584fada766abe78691724b5798d76ecad7132ae392dabb38
+      runtime-image-full: ghcr.io/diggsweden/forge-ci-runtime:v0.96.7@sha256:1cb7eb7d677e9d5091aed65b4e47b28269dfc5dde5d8822fa8f69a288ffe94df
+      runtime-image-node: ghcr.io/diggsweden/forge-ci-runtime-node-26:v0.96.7@sha256:9234e2d9d44c34c4ea56ceec307c3d1cefac2a2834e8a8bb27531d0dd2fa3f7d
       package-scope: '@diggsweden'
