@@ -95,7 +95,9 @@ Detta dokument specificerar reglerna som verktyget tillämpar.
     - [ID: SAK.16](#id-sak16)
     - [ID: SAK.18](#id-sak18)
     - [ID: SAK.24](#id-sak24)
-13. [Område: Förutsättningar](#område-förutsättningar)
+13. [Område: Hypermedia](#område-hypermedia)
+    - [ID: HYP.12](#id-hyp12)
+14. [Område: Förutsättningar](#område-förutsättningar)
     - [ID: FOR.02](#id-for02)
 
 ## Område: Dokumentation
@@ -1668,6 +1670,37 @@ Om en operation innehåller en requestBody men saknar ett definierat 415-svar ge
 **Exempel**
 
 ![Exempelbild av en OpenAPI-specifikation där en HTTP-operation med requestBody saknar ett dokumenterat svar med statuskod 415 Unsupported Media Type. Exemplet visar att requestBody och '415 svaret är inringade i rött'.](images/sak29.png)
+
+---
+
+## Område: Hypermedia
+
+**Täckningsgrad: 5%**
+
+### ID: HYP.12
+
+**Krav:** Ett värde för href SKALL ges.
+
+**Typ:** SKALL
+
+**JSON Path Plus-uttryck:**
+
+```
+$.paths[*][*].responses[*].content[*].schema..properties._links
+```
+
+**Förklaring:**
+Regeln kontrollerar att varje hypermedialänk under `_links` i ett svar har egenskapen `href` deklarerad under `properties` och är angiven under `required`. Att `href` måste finnas under `required` beror på att en egenskap annars är valfri och kan saknas i svaret.
+
+Länkar kan deklareras som en array eller som namngivna länkar, till exempel `self` enligt HAL. Kontrollen omfattar nästlade objekt, arrayer, sammansatta scheman (`allOf`, `oneOf`, `anyOf`) och refererade scheman (`$ref`). Vid `oneOf` och `anyOf` måste alla alternativ uppfylla kravet. Om inga länkar hittas under `_links` är regeln inte tillämplig.
+
+Regeln utgår från det som deklareras i specifikationen och kan inte säkerställa att ett värde för `href` faktiskt returneras vid körning.
+
+**Exempel:**
+
+![Exempelbild av en OpenAPI-specifikation där en länk under _links är markerad i rött. Länken har egenskapen href under properties och href angiven under required.](images/hyp12.png)
+
+_I exemplet ovan ger regeln ett positivt utfall, eftersom href är deklarerad under properties och angiven under required._
 
 ---
 

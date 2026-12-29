@@ -25,6 +25,7 @@ const ruleModules = [
   'FelRules',
   'ResRules',
   'MogRules',
+  'HypRules',
 ];
 /**
  *
