@@ -6,7 +6,7 @@ import { DiagnosticSeverity } from '@stoplight/types';
 import { BaseRuleset } from './BaseRuleset.js';
 import { CustomProperties } from '../ruleinterface/CustomProperties.js';
 import { RuleExecutionContext } from '../util/RuleExecutionContext.js';
-import { collectSchemas, hasRequiredProperty } from './util/HypRulesUtil.js';
+import { collectLinks, hasRequiredProperty } from './util/HypRulesUtil.js';
 
 const moduleName: string = 'HypRules.js';
 
@@ -19,13 +19,7 @@ export class Hyp12 extends BaseRuleset {
   then = [
     {
       function: (targetVal: any, _opts: string, paths: string[]) => {
-        const schemas = collectSchemas(targetVal, ['allOf', 'oneOf', 'anyOf']);
-
-        // Links are declared either as array items (_links.items)
-        // or as named relations (HAL), e.g. _links.properties.self
-        const arrayLinks = schemas.flatMap((schema) => schema?.items ?? []);
-        const namedLinks = schemas.flatMap((schema) => Object.values<any>(schema?.properties ?? {}));
-        const links = [...arrayLinks, ...namedLinks];
+        const links = collectLinks(targetVal);
 
         // Not applicable (N/A) if no links are found
         if (links.length === 0) {

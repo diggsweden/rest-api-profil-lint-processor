@@ -2,6 +2,17 @@
 //
 // SPDX-License-Identifier: EUPL-1.2
 
+/** Returns all links declared under _links. */
+export function collectLinks(linksSchema: any): any[] {
+  const schemas = collectSchemas(linksSchema, ['allOf', 'oneOf', 'anyOf']);
+
+  // Links are declared either as array items (_links.items)
+  // or as named relations (HAL), e.g. _links.properties.self
+  const arrayLinks = schemas.flatMap((schema) => schema?.items ?? []);
+  const namedLinks = schemas.flatMap((schema) => Object.values<any>(schema?.properties ?? {}));
+  return [...arrayLinks, ...namedLinks];
+}
+
 /** Checks that a link has a required property. If the link has alternatives (oneOf/anyOf), each of them is checked. */
 export function hasRequiredProperty(link: any, propertyName: string): boolean {
   const alwaysApply = ['allOf', 'items'];
