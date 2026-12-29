@@ -19,6 +19,7 @@ import * as DotRules from '../../src/rulesets/DotRules.js';
 import * as FelRules from '../../src/rulesets/FelRules.js';
 import * as ResRules from '../../src/rulesets/ResRules.js';
 import * as MogRules from '../../src/rulesets/MogRules.js';
+import * as HypRules from '../../src/rulesets/HypRules.js';
 
 import { RuleExecutionContext } from '../../src/util/RuleExecutionContext.js';
 
@@ -97,6 +98,7 @@ const ruleTypes = [
   ResRules.Res06,
   MogRules.Mog01,
   MogRules.Mog02,
+  HypRules.Hyp12,
 ];
 const context = new RuleExecutionContext('sv');
 ruleTypes.forEach((RuleClass) => {
