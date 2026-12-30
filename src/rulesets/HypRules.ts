@@ -58,4 +58,54 @@ export class Hyp12 extends BaseRuleset {
   }
   severity = DiagnosticSeverity.Error;
 }
-export default { Hyp12 };
+
+export class Hyp15 extends BaseRuleset {
+  static customProperties: CustomProperties = {
+    område: 'Hypermedia',
+    id: 'HYP.15',
+  };
+  given = '$.paths[*][*].responses[*].content[*].schema..properties._links';
+  then = [
+    {
+      function: (targetVal: any, _opts: string, paths: string[]) => {
+        const links = collectLinks(targetVal);
+
+        // Not applicable (N/A) if no links are found
+        if (links.length === 0) {
+          return [];
+        }
+
+        this.trackRuleExecutionHandler(
+          JSON.stringify(targetVal, null, 2),
+          _opts,
+          paths,
+          this.severity,
+          this.constructor.name,
+          moduleName,
+          Hyp15.customProperties,
+        );
+
+        if (links.every((link) => hasRequiredProperty(link, 'rel'))) {
+          return [];
+        }
+        return [
+          {
+            message: this.message,
+            severity: this.severity,
+          },
+        ];
+      },
+    },
+  ];
+
+  constructor(context: RuleExecutionContext) {
+    super(context);
+    super.initializeFormats(['OAS3']);
+
+    this.description = this.translate('rules.hyp15.description');
+    this.message = this.translate('rules.hyp15.message');
+  }
+  severity = DiagnosticSeverity.Error;
+}
+
+export default { Hyp12, Hyp15 };
