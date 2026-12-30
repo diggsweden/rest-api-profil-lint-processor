@@ -6,6 +6,7 @@ openapi: '3.0.0'
 info:
   version: 1.2.0
   title: REST API Profile - Hypermedia example
+  summary: Example API demonstrating implementation of rules for hypermedia.
   description: |
     ## English
 
@@ -20,6 +21,11 @@ info:
     A value for rel SHALL be provided.
 
     The example shows a response with links, where rel is declared and required.
+
+    HYP.17:
+    A value for method SHALL be provided.
+
+    The example shows a response with links, where method is declared and required.
     
     ## Svenska
 
@@ -35,20 +41,25 @@ info:
 
     Exemplet visar ett svar med länkar, där rel är deklarerad och obligatorisk.
 
+    HYP.17:
+    Ett värde för method SKALL ges.
+
+    Exemplet visar ett svar med länkar, där method är deklarerad och obligatorisk.
+
   license:
     name: EUPL-1.2 license
     url: https://eupl.eu/1.2/en/
 servers:
   - url: https://api.example.com/case-management/v1
 paths:
-  # HYP.12 - Example: Links where href is declared and required
+  # HYP.12, HYP.15, HYP.17 - Example: Links where href, rel and method are declared and required
   /cases/latest:
     get:
       summary: Get the latest case
       operationId: getLatestCase
       responses:
         '200':
-          description: A response with links that results in OK for HYP.12
+          description: A response with links that results in OK for HYP.12, HYP.15 and HYP.17
           content:
             application/json:
               schema:
@@ -64,6 +75,7 @@ paths:
                       required:
                         - href
                         - rel
+                        - method
                       properties:
                         href:
                           type: string
@@ -71,33 +83,6 @@ paths:
                         rel:
                           type: string
                           example: self
-  # HYP.15 - Example: Links where rel is declared and required
-  /decisions/latest:
-    get:
-      summary: Get the latest decision
-      operationId: getLatestDecision
-      responses:
-        '200':
-          description: A response with links that results in OK for HYP.15
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    example: approved
-                  _links:
-                    type: array
-                    items:
-                      type: object
-                      required:
-                        - href
-                        - rel
-                      properties:
-                        href:
+                        method:
                           type: string
-                          example: https://api.example.com/case-management/v1/decisions/1
-                        rel:
-                          type: string
-                          example: self
+                          example: GET
