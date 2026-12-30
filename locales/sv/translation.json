@@ -364,6 +364,10 @@
       "description": "Hypermedialänkar i ett svar SKALL ha rel deklarerad under properties, rel ska också vara angiven under required.",
       "message": "Ett värde för rel SKALL ges."
     },
+    "hyp17": {
+      "description": "Hypermedialänkar i ett svar SKALL ha method deklarerad under properties, method ska också vara angiven under required.",
+      "message": "Ett värde för method SKALL ges."
+    },
     "mog01": {
       "message": "Alla API:er SKALL designas för att uppnå nivå 2 enligt Richardson Maturity Model. "
     },

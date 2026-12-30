@@ -98,6 +98,7 @@ Detta dokument specificerar reglerna som verktyget tillämpar.
 13. [Område: Hypermedia](#område-hypermedia)
     - [ID: HYP.12](#id-hyp12)
     - [ID: HYP.15](#id-hyp15)
+    - [ID: HYP.17](#id-hyp17)
 14. [Område: Förutsättningar](#område-förutsättningar)
     - [ID: FOR.02](#id-for02)
 
@@ -1676,7 +1677,7 @@ Om en operation innehåller en requestBody men saknar ett definierat 415-svar ge
 
 ## Område: Hypermedia
 
-**Täckningsgrad: 11%**
+**Täckningsgrad: 16%**
 
 ### ID: HYP.12
 
@@ -1729,6 +1730,33 @@ Regeln utgår från det som deklareras i specifikationen och kan inte säkerstä
 ![Exempelbild av en OpenAPI-specifikation där en länk under _links är markerad i rött. Länken har egenskapen rel under properties och rel angiven under required.](images/hyp15.png)
 
 _I exemplet ovan ger regeln ett positivt utfall, eftersom rel är deklarerad under properties och angiven under required._
+
+---
+
+### ID: HYP.17
+
+**Krav:** Ett värde för method SKALL ges.
+
+**Typ:** SKALL
+
+**JSON Path Plus-uttryck:**
+
+```
+$.paths[*][*].responses[*].content[*].schema..properties._links
+```
+
+**Förklaring:**
+Regeln kontrollerar att varje hypermedialänk under `_links` i ett svar har egenskapen `method` deklarerad under `properties` och att `method` är angiven under `required`. Att `method` måste finnas under `required` beror på att en egenskap annars är valfri och kan saknas i svaret.
+
+Länkar kan deklareras som en array eller som namngivna länkar, till exempel `self` enligt HAL. Kontrollen omfattar nästlade objekt, arrayer, sammansatta scheman (`allOf`, `oneOf`, `anyOf`) och refererade scheman (`$ref`). Vid `oneOf` och `anyOf` måste alla alternativ uppfylla kravet. Om inga länkar hittas under `_links` är regeln inte tillämplig.
+
+Regeln utgår från det som deklareras i specifikationen och kan inte säkerställa att ett värde för `method` faktiskt returneras vid körning.
+
+**Exempel:**
+
+![Exempelbild av en OpenAPI-specifikation där egenskapen method i en länk under _links är markerad i rött, både under properties och under required.](images/hyp17.png)
+
+_I exemplet ovan ger regeln ett positivt utfall, eftersom method är deklarerad under properties och angiven under required._
 
 ---
 
