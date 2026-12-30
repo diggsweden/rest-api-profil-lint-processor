@@ -18,6 +18,7 @@ const areaKeyMap: Record<string, string> = {
   Resurser: 'areas.resources',
   Mognad: 'areas.maturity',
   Felhantering: 'areas.errorHandling',
+  Hypermedia: 'areas.hypermedia',
 };
 
 export function translateRuleArea(area: string, locale: Locale): string {
