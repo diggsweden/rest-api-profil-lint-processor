@@ -100,6 +100,7 @@ const ruleTypes = [
   MogRules.Mog02,
   HypRules.Hyp12,
   HypRules.Hyp15,
+  HypRules.Hyp17,
 ];
 const context = new RuleExecutionContext('sv');
 ruleTypes.forEach((RuleClass) => {

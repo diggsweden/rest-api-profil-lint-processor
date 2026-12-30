@@ -600,3 +600,197 @@ testRule('Hyp15', [
     ],
   },
 ]);
+testRule('Hyp17', [
+  {
+    name: 'giltigt testfall - regeln är inte applicerbar när _links saknar länkar',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+      },
+      paths: {
+        '/pets': {
+          get: {
+            responses: {
+              '200': {
+                description: 'OK',
+                content: {
+                  'application/json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        _links: {
+                          type: 'object',
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - länk med obligatorisk method',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+      },
+      paths: {
+        '/pets': {
+          get: {
+            responses: {
+              '200': {
+                description: 'OK',
+                content: {
+                  'application/json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        _links: {
+                          type: 'array',
+                          items: {
+                            type: 'object',
+                            required: ['method'],
+                            properties: {
+                              method: {
+                                type: 'string',
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'ogiltigt testfall - method saknas i länken',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+      },
+      paths: {
+        '/pets': {
+          get: {
+            responses: {
+              '200': {
+                description: 'OK',
+                content: {
+                  'application/json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        _links: {
+                          type: 'array',
+                          items: {
+                            type: 'object',
+                            required: ['href', 'method'],
+                            properties: {
+                              href: {
+                                type: 'string',
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message: t('rules.hyp17.message'),
+        path: [
+          'paths',
+          '/pets',
+          'get',
+          'responses',
+          '200',
+          'content',
+          'application/json',
+          'schema',
+          'properties',
+          '_links',
+        ],
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+  {
+    name: 'ogiltigt testfall - method är inte deklarerad som obligatorisk (required: [method])',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        version: '1.0',
+      },
+      paths: {
+        '/pets': {
+          get: {
+            responses: {
+              '200': {
+                description: 'OK',
+                content: {
+                  'application/json': {
+                    schema: {
+                      type: 'object',
+                      properties: {
+                        _links: {
+                          type: 'array',
+                          items: {
+                            type: 'object',
+                            properties: {
+                              method: {
+                                type: 'string',
+                              },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message: t('rules.hyp17.message'),
+        path: [
+          'paths',
+          '/pets',
+          'get',
+          'responses',
+          '200',
+          'content',
+          'application/json',
+          'schema',
+          'properties',
+          '_links',
+        ],
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+]);
