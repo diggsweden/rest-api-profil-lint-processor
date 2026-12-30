@@ -426,6 +426,246 @@ testRule('Sak16', [
     ],
   },
 ]);
+testRule('Sak17', [
+  {
+    name: 'giltigt testfall - regeln är inte applicerbar när headern saknas',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            security: [{ oAuth2: [] }],
+            responses: {
+              '200': {
+                description: 'OK',
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - specifik origin med säkerhetskrav',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            security: [{ oAuth2: [] }],
+            responses: {
+              '200': {
+                description: 'OK',
+                headers: {
+                  'Access-Control-Allow-Origin': {
+                    schema: { type: 'string', enum: ['https://example.com'] },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - wildcard utan säkerhetskrav',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '200': {
+                description: 'OK',
+                headers: {
+                  'Access-Control-Allow-Origin': {
+                    schema: { type: 'string', enum: ['*'] },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - globalt säkerhetskrav åsidosätts med tom lista',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      security: [{ oAuth2: [] }],
+      paths: {
+        '/users': {
+          get: {
+            security: [],
+            responses: {
+              '200': {
+                description: 'OK',
+                headers: {
+                  'Access-Control-Allow-Origin': {
+                    schema: { type: 'string', enum: ['*'] },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - säkerhetskravet är valfritt',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            security: [{}, { oAuth2: [] }],
+            responses: {
+              '200': {
+                description: 'OK',
+                headers: {
+                  'Access-Control-Allow-Origin': {
+                    schema: { type: 'string', enum: ['*'] },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'giltigt testfall - ogiltiga typer ger inte körfel',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            security: 'oAuth2',
+            responses: {
+              '200': {
+                description: 'OK',
+                headers: {
+                  'Access-Control-Allow-Origin': {
+                    schema: { type: 'string', enum: '*' },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+  {
+    name: 'ogiltigt testfall - wildcard i enum med säkerhetskrav på operationen',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            security: [{ oAuth2: [] }],
+            responses: {
+              '200': {
+                description: 'OK',
+                headers: {
+                  'Access-Control-Allow-Origin': {
+                    schema: { type: 'string', enum: ['https://example.com', '*'] },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message:
+          'CORS-headers BÖR endast användas när det är nödvändigt. Wildcard (*) i Access-Control-Allow-Origin bör inte användas för operationer som kräver autentisering eller auktorisation.',
+        severity: DiagnosticSeverity.Warning,
+      },
+    ],
+  },
+  {
+    name: 'ogiltigt testfall - wildcard i const med globalt säkerhetskrav',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      security: [{ oAuth2: [] }],
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '200': {
+                description: 'OK',
+                headers: {
+                  'Access-Control-Allow-Origin': {
+                    schema: { type: 'string', const: '*' },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message:
+          'CORS-headers BÖR endast användas när det är nödvändigt. Wildcard (*) i Access-Control-Allow-Origin bör inte användas för operationer som kräver autentisering eller auktorisation.',
+        severity: DiagnosticSeverity.Warning,
+      },
+    ],
+  },
+  {
+    name: 'ogiltigt testfall - headernamn matchas oberoende av skiftläge',
+    document: {
+      openapi: '3.1.0',
+      info: { version: '1.0' },
+      paths: {
+        '/users': {
+          get: {
+            security: [{ oAuth2: [] }],
+            responses: {
+              '200': {
+                description: 'OK',
+                headers: {
+                  'access-control-ALLOW-origin': {
+                    schema: { type: 'string', enum: ['*'] },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message:
+          'CORS-headers BÖR endast användas när det är nödvändigt. Wildcard (*) i Access-Control-Allow-Origin bör inte användas för operationer som kräver autentisering eller auktorisation.',
+        severity: DiagnosticSeverity.Warning,
+      },
+    ],
+  },
+]);
 testRule('Sak18', [
   {
     name: 'giltigt testfall',

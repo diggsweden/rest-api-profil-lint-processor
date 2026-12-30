@@ -12,6 +12,11 @@ info:
 
     These are deliberately simple reference examples for the chapter "Security" in the Swedish REST API Profile. They are not intended to represent a complete production API.
 
+    SAK.17:
+    CORS headers (Cross-Origin Resource Sharing) SHOULD only be used when necessary.
+
+    The example shows an operation that requires authorization, where Access-Control-Allow-Origin is restricted to a specific origin instead of the wildcard (*).
+
     SAK.24:
     Error messages SHALL NOT reveal information that can be used to attack your system.
 
@@ -20,6 +25,11 @@ info:
     ## Svenska
 
     Dessa är avsiktligt förenklade referensexempel för kapitlet "Säkerhet" i den svenska REST API-profilen. De är inte avsedda att representera ett komplett produktions-API.
+
+    SAK.17:
+    CORS-headers (Cross-origin resource sharing) BÖR endast användas när det är nödvändigt.
+
+    Exemplet visar en operation som kräver auktorisation, där Access-Control-Allow-Origin är begränsad till en specifik origin i stället för wildcard (*).
 
     SAK.24:
     Felmeddelanden SKALL INTE avslöja information som kan användas för att attackera ditt system.
@@ -131,6 +141,26 @@ paths:
                   detail:
                     type: string
                     example: An unexpected error occurred. Please try again later.
+
+  # SAK.17 - Example: Specific origin for an operation that requires authorization // SAK.17 - Exempel: Specifik origin för en operation som kräver auktorisation
+  /example5:
+    get:
+      summary: Get a resource with a restricted CORS origin.
+      operationId: exampleRequest5
+      security:
+        - oAuth2:
+            - read:pets
+      responses:
+        '200':
+          description: Resource returned successfully.
+          headers:
+            Access-Control-Allow-Origin:
+              description: Origin that is allowed to read the response.
+              schema:
+                type: string
+                enum:
+                  - https://www.example.com
+
 components:
   securitySchemes:
     BasicAuth:
