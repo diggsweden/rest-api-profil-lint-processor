@@ -293,6 +293,7 @@ I dagsläget är följande regelkategorier från REST API-profilen tillgängliga
 | FelRules | Felhantering                             |
 | VerRules | Versionshantering                        |
 | FnsRules | Filtrering, paginering och sökparametrar |
+| HypRules | Hypermedia                               |
 | ForRules | Förutsättningar                          |
 
 Se information om hur du väljer regelkategorier vid validering under rubriken för antingen [CLI](#cli-läge) eller [API](#exempel-på-requests) läge.
@@ -329,7 +330,7 @@ Strict validation reported issues:
 | Flagga                  | Beskrivning                                                                                                                                                                                                                                              | Typ     | Standard | Obligatorisk |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | -------- | ------------ |
 | `-f`,<br>`--file`       | Sökväg till OpenAPI-specifikation (YAML/JSON).                                                                                                                                                                                                           | String  | –        | Ja           |
-| `-c`,<br>`--categories` | Regelkategorier separerade med kommatecken. Tillgängliga: `DokRules, DotRules, ResRules, UfnRules, MogRules, SakRules, SpaRules, AmeRules, ArqRules, FelRules, VerRules, FnsRules, ForRules`. En okänd kategori ger exitkod `2`.                         | String  | –        | Nej          |
+| `-c`,<br>`--categories` | Regelkategorier separerade med kommatecken. Tillgängliga: `DokRules, DotRules, ResRules, UfnRules, MogRules, SakRules, SpaRules, AmeRules, ArqRules, FelRules, VerRules, FnsRules, HypRules, ForRules`. En okänd kategori ger exitkod `2`.                         | String  | –        | Nej          |
 | `--lang`                | Språk för utskrifter och generella felmeddelanden. Tillgängliga: `sv`, `en`. Regelrelaterade meddelanden förblir på svenska.                                                                                                                             | String  | `sv`     | Nej          |
 | `--failOnError`         | Avsluta med exitkod `22` om något SKALL-krav inte uppfylls.                                                                                                                                                                                              | Boolean | `false`  | Nej          |
 | `--failOnWarning`       | Avsluta med exitkod `22` om något SKALL- eller BÖR-krav inte uppfylls.                                                                                                                                                                                   | Boolean | `false`  | Nej          |
