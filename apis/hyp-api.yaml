@@ -5,114 +5,84 @@
 openapi: '3.0.0'
 info:
   version: 1.2.0
-  title: RAP-LP
-  description: OpenAPI Specification example to handle Rules for the category []Hypermedia] in the Swedish REST API-profil https://dev.dataportal.se/rest-api-profil
+  title: REST API Profile - Hypermedia example
+  summary: Example API demonstrating implementation of rules for hypermedia.
+  description: |
+    ## English
+
+    These are deliberately simple reference examples for the chapter "Hypermedia" in the Swedish REST API Profile. They are not intended to represent a complete production API.
+
+    HYP.12:
+    A value for href SHALL be provided.
+
+    The example shows a response with links, where href is declared and required.
+
+    HYP.15:
+    A value for rel SHALL be provided.
+
+    The example shows a response with links, where rel is declared and required.
+
+    HYP.17:
+    A value for method SHALL be provided.
+
+    The example shows a response with links, where method is declared and required.
+    
+    ## Svenska
+
+    Dessa är avsiktligt förenklade referensexempel för kapitlet "Hypermedia" i den svenska REST API-profilen. De är inte avsedda att representera ett komplett produktions-API.
+
+    HYP.12:
+    Ett värde för href SKALL ges.
+
+    Exemplet visar ett svar med länkar, där href är deklarerad och obligatorisk.
+
+    HYP.15:
+    Ett värde för rel SKALL ges.
+
+    Exemplet visar ett svar med länkar, där rel är deklarerad och obligatorisk.
+
+    HYP.17:
+    Ett värde för method SKALL ges.
+
+    Exemplet visar ett svar med länkar, där method är deklarerad och obligatorisk.
+
   license:
     name: EUPL-1.2 license
+    url: https://eupl.eu/1.2/en/
 servers:
-  - url: http://petstore.swagger.io/v1
+  - url: https://api.example.com/case-management/v1
 paths:
-  /pets:
+  # HYP.12, HYP.15, HYP.17 - Example: Links where href, rel and method are declared and required
+  /cases/latest:
     get:
-      summary: List all pets
-      operationId: listPets
-      tags:
-        - pets
-      parameters:
-        - name: limit
-          in: query
-          description: How many items to return at one time (max 100)
-          required: false
-          schema:
-            type: integer
-            maximum: 100
-            format: int32
+      summary: Get the latest case
+      operationId: getLatestCase
       responses:
         '200':
-          description: A paged array of pets
-          headers:
-            x-next:
-              description: A link to the next page of responses
-              schema:
-                type: string
+          description: A response with links that results in OK for HYP.12, HYP.15 and HYP.17
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Pets'
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    post:
-      summary: Create a pet
-      operationId: createPets
-      tags:
-        - pets
-      responses:
-        '201':
-          description: Null response
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-  /pets/{petId}:
-    get:
-      summary: Info for a specific pet
-      operationId: showPetById
-      tags:
-        - pets
-      parameters:
-        - name: petId
-          in: path
-          required: true
-          description: The id of the pet to retrieve
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Expected response to a valid request
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Pet'
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-components:
-  schemas:
-    Pet:
-      type: object
-      required:
-        - id
-        - name
-      properties:
-        id:
-          type: integer
-          format: int64
-        name:
-          type: string
-        tag:
-          type: string
-    Pets:
-      type: array
-      maxItems: 100
-      items:
-        $ref: '#/components/schemas/Pet'
-    Error:
-      type: object
-      required:
-        - code
-        - message
-      properties:
-        code:
-          type: integer
-          format: int32
-        message:
-          type: string
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: decided
+                  _links:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - href
+                        - rel
+                        - method
+                      properties:
+                        href:
+                          type: string
+                          example: https://api.example.com/case-management/v1/cases/1
+                        rel:
+                          type: string
+                          example: self
+                        method:
+                          type: string
+                          example: GET

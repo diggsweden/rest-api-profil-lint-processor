@@ -16,6 +16,7 @@ export const RULE_REGISTRY = [
   { rule: 'ResRules', descriptionKey: 'ruleCategories.res' },
   { rule: 'MogRules', descriptionKey: 'ruleCategories.mog' },
   { rule: 'FelRules', descriptionKey: 'ruleCategories.fel' },
+  { rule: 'HypRules', descriptionKey: 'ruleCategories.hyp' },
 ] as const;
 
 export type RuleModuleName = (typeof RULE_REGISTRY)[number]['rule'];
