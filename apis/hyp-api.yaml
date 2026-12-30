@@ -14,8 +14,13 @@ info:
     HYP.12:
     A value for href SHALL be provided.
 
-    The example shows a case with links, where href is declared and required.
+    The example shows a response with links, where href is declared and required.
 
+    HYP.15:
+    A value for rel SHALL be provided.
+
+    The example shows a response with links, where rel is declared and required.
+    
     ## Svenska
 
     Dessa är avsiktligt förenklade referensexempel för kapitlet "Hypermedia" i den svenska REST API-profilen. De är inte avsedda att representera ett komplett produktions-API.
@@ -23,7 +28,13 @@ info:
     HYP.12:
     Ett värde för href SKALL ges.
 
-    Exemplet visar ett ärende med länkar, där href är deklarerad och obligatorisk.
+    Exemplet visar ett svar med länkar, där href är deklarerad och obligatorisk.
+
+    HYP.15:
+    Ett värde för rel SKALL ges.
+
+    Exemplet visar ett svar med länkar, där rel är deklarerad och obligatorisk.
+
   license:
     name: EUPL-1.2 license
     url: https://eupl.eu/1.2/en/
@@ -37,7 +48,7 @@ paths:
       operationId: getLatestCase
       responses:
         '200':
-          description: A case with links that results in OK for HYP.12
+          description: A response with links that results in OK for HYP.12
           content:
             application/json:
               schema:
@@ -52,10 +63,41 @@ paths:
                       type: object
                       required:
                         - href
+                        - rel
                       properties:
                         href:
                           type: string
                           example: https://api.example.com/case-management/v1/cases/1
+                        rel:
+                          type: string
+                          example: self
+  # HYP.15 - Example: Links where rel is declared and required
+  /decisions/latest:
+    get:
+      summary: Get the latest decision
+      operationId: getLatestDecision
+      responses:
+        '200':
+          description: A response with links that results in OK for HYP.15
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: approved
+                  _links:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - href
+                        - rel
+                      properties:
+                        href:
+                          type: string
+                          example: https://api.example.com/case-management/v1/decisions/1
                         rel:
                           type: string
                           example: self
